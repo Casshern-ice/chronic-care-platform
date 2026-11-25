@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<!-- saved from url=(0111)file:///private/var/folders/c0/3rhjd0k57l18ty111d7k4llm0000gn/T/EB4626ED-0582-4EA4-A01F-10857FAB2CB8/index.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>医源直连·智控慢病 V6.0 —— 医源直连多模态感知与可溯源大模型中枢</title>
+<style>
+  :root {
+    --bg-dark: #060d1a;
+    --panel-bg: #0e182d;
+    --card-bg: #091120;
+    --border: #1c2f52;
+    --primary: #3b82f6;
+    --cyan: #06b6d4;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --text-main: #f1f5f9;
+    --text-sub: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; }
+  body { background: var(--bg-dark); color: var(--text-main); min-height: 100vh; padding: 10px 14px; }
+
+  @keyframes pulseRed {
+    0% { box-shadow: 0 0 6px rgba(239,68,68,0.45); }
+    50% { box-shadow: 0 0 22px rgba(239,68,68,0.95); }
+    100% { box-shadow: 0 0 6px rgba(239,68,68,0.45); }
+  }
+  @keyframes pulseYellow {
+    0% { box-shadow: 0 0 6px rgba(245,158,11,0.45); }
+    50% { box-shadow: 0 0 20px rgba(245,158,11,0.9); }
+    100% { box-shadow: 0 0 6px rgba(245,158,11,0.45); }
+  }
+  @keyframes pulseGreen {
+    0% { box-shadow: 0 0 6px rgba(16,185,129,0.4); }
+    50% { box-shadow: 0 0 18px rgba(16,185,129,0.85); }
+    100% { box-shadow: 0 0 6px rgba(16,185,129,0.4); }
+  }
+  @keyframes blinkDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    background: linear-gradient(90deg, #0c1d3e 0%, #152e5e 100%);
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 16px; margin-bottom: 8px;
+  }
+  .topbar h1 { font-size: 16px; color: #fff; display: flex; align-items: center; gap: 9px; }
+  .topbar h1 .sub { font-size: 11.5px; color: #7dd3fc; font-weight: normal; }
+  .live-clock {
+    font-family: Menlo, Monaco, Consolas, monospace; font-size: 11.5px; color: #34d399;
+    background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35);
+    padding: 3px 8px; border-radius: 5px;
+  }
+  .hw-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  button {
+    border: none; border-radius: 6px; padding: 6px 10px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s; color: #fff; display: inline-flex; align-items: center; gap: 4px;
+  }
+  button:hover { filter: brightness(1.14); transform: translateY(-1px); }
+  .btn-serial { background: linear-gradient(135deg, #2563eb, #0891b2); border: 1px solid #38bdf8; }
+  .btn-serial.connected { background: #059669; border-color: #34d399; }
+  .btn-auto { background: #7c3aed; border: 1px solid #a78bfa; }
+  .btn-auto.running { background: #db2777; border-color: #f472b6; }
+  .btn-cam { background: #4338ca; }
+  .btn-red { background: #dc2626; }
+  .btn-amber { background: #d97706; }
+  .btn-cyan { background: #0284c7; }
+  .btn-emerald { background: #059669; }
+  .btn-ghost { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; }
+  .btn-mini { padding: 3px 8px; font-size: 10.5px; border-radius: 4px; }
+
+  /* Hardware Live Telemetry Strip */
+  .hw-bar {
+    background: #0b1529; border: 1px solid #213761; border-radius: 8px;
+    padding: 7px 14px; margin-bottom: 8px; display: flex; flex-wrap: wrap;
+    justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .node-pills { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .pill {
+    font-size: 11px; padding: 3px 9px; border-radius: 14px; background: #14213b;
+    border: 1px solid #2a4373; color: #94a3b8; display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.25s;
+  }
+  .pill.online { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.12); }
+  .pill.hw-live { border-color: #38bdf8; color: #bae6fd; background: rgba(56,189,248,0.18); box-shadow: 0 0 8px rgba(56,189,248,0.25); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #64748b; }
+  .pill.online .dot { background: #10b981; animation: blinkDot 1.2s infinite; }
+  .pill.hw-live .dot { background: #38bdf8; animation: blinkDot 0.7s infinite; }
+
+  .led-test-group { display: flex; align-items: center; gap: 5px; background: #111f3a; padding: 3px 8px; border-radius: 6px; border: 1px solid #243c69; }
+
+  /* Simulation Trigger Strip */
+  .sim-bar {
+    background: #101e38; border: 1px dashed #3b82f6; border-radius: 8px;
+    padding: 7px 14px; margin-bottom: 8px; display: flex; flex-wrap: wrap;
+    justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .sim-bar span { font-size: 11.5px; color: #93c5fd; font-weight: 700; }
+
+  /* KPI Row */
+  .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; margin-bottom: 9px; }
+  .kpi { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; }
+  .kpi .kl { font-size: 11px; color: var(--text-sub); }
+  .kpi .kv { font-size: 19px; font-weight: 700; margin: 2px 0; }
+  .kpi .ks { font-size: 10.5px; color: #64748b; }
+
+  /* 3-Column Grid */
+  .grid-main { display: grid; grid-template-columns: 295px 1fr 395px; gap: 11px; }
+  .panel {
+    background: var(--panel-bg); border: 1px solid var(--border); border-radius: 10px; padding: 11px;
+    display: flex; flex-direction: column;
+  }
+  .p-head {
+    font-size: 13px; font-weight: 700; color: #e2e8f0; border-bottom: 1px solid var(--border);
+    padding-bottom: 6px; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* Cohort Search & Filter Controls */
+  .cohort-tools { display: flex; flex-direction: column; gap: 5px; margin-bottom: 7px; }
+  .search-input {
+    width: 100%; background: #070e1c; border: 1px solid #27406b; border-radius: 6px;
+    padding: 5px 9px; color: #f1f5f9; font-size: 11.5px; outline: none;
+  }
+  .search-input:focus { border-color: #38bdf8; }
+  .filter-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .ftab {
+    background: #13213d; border: 1px solid #233963; color: #94a3b8; padding: 3px 4px;
+    border-radius: 5px; font-size: 10.5px; text-align: center; cursor: pointer; font-weight: 600;
+  }
+  .ftab.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+
+  .p-list {
+    display: flex; flex-direction: column; gap: 5px; max-height: 315px; overflow-y: auto;
+    padding-right: 2px; margin-bottom: 8px;
+  }
+  .p-list::-webkit-scrollbar { width: 5px; }
+  .p-list::-webkit-scrollbar-thumb { background: #243b66; border-radius: 3px; }
+  .p-card {
+    background: var(--card-bg); border: 1px solid #1c2d4d; border-radius: 7px; padding: 7px 8px; cursor: pointer;
+    transition: 0.14s;
+  }
+  .p-card:hover, .p-card.active { border-color: #3b82f6; background: #152647; }
+  .p-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+  .badge { font-size: 10px; padding: 1.5px 6px; border-radius: 4px; font-weight: 700; }
+  .b-red { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid #ef4444; }
+  .b-yellow { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid #f59e0b; }
+  .b-green { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid #10b981; }
+  .p-desc { font-size: 10.6px; color: var(--text-sub); line-height: 1.32; }
+
+  .elder-box {
+    margin-top: auto; background: #071020; border: 1px solid #26406e; border-radius: 8px; padding: 8px;
+  }
+  .elder-title { font-size: 11px; color: #38bdf8; font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .elder-screen {
+    background: #f8fafc; color: #0f172a; border-radius: 6px; padding: 7px 8px; font-size: 11.5px;
+  }
+  .elder-bp { font-size: 17px; font-weight: 800; color: #dc2626; margin: 2px 0; }
+
+  .gw-status {
+    display: flex; align-items: center; gap: 11px; background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 11px; margin-bottom: 8px;
+  }
+  .led {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; border: 3px solid currentColor;
+    display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800;
+  }
+  .led-R { color: #ef4444; background: rgba(239,68,68,0.2); animation: pulseRed 1.4s infinite; }
+  .led-Y { color: #f59e0b; background: rgba(245,158,11,0.2); animation: pulseYellow 1.8s infinite; }
+  .led-G { color: #10b981; background: rgba(16,185,129,0.2); animation: pulseGreen 2.4s infinite; }
+  .voice-msg {
+    background: #15233e; border-left: 3px solid #38bdf8; padding: 5px 8px; border-radius: 4px;
+    font-size: 11.2px; color: #e2e8f0; margin-top: 3px;
+  }
+
+  .vitals-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 8px; }
+  .vbox {
+    background: var(--card-bg); border: 1px solid #1c2d4d; border-radius: 6px; padding: 6px; text-align: center;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .vbox.tick { border-color: #38bdf8; transform: scale(1.02); }
+  .vbox .vl { font-size: 10.5px; color: var(--text-sub); }
+  .vbox .vv { font-size: 13.8px; font-weight: 700; margin-top: 2px; font-family: Menlo, Monaco, Consolas, sans-serif; }
+  .vbox .vs { font-size: 9.8px; color: #64748b; margin-top: 1px; }
+
+  /* Camera OCR Box with Alignment Reticle */
+  .ocr-drawer {
+    display: none; background: #070e1c; border: 1px solid #3b82f6; border-radius: 8px;
+    padding: 8px; margin-bottom: 8px; grid-template-columns: 220px 1fr; gap: 10px; align-items: center;
+  }
+  .ocr-drawer.open { display: grid; }
+  .cam-wrap { position: relative; width: 100%; height: 122px; border-radius: 5px; overflow: hidden; border: 1px solid #334155; background: #000; }
+  video { width: 100%; height: 100%; object-fit: cover; }
+  .reticle {
+    position: absolute; inset: 18px 26px; border: 2px dashed #10b981; border-radius: 4px;
+    pointer-events: none; box-shadow: 0 0 0 999px rgba(0,0,0,0.32);
+  }
+  .reticle::after {
+    content: "液晶读数对齐区"; position: absolute; bottom: -16px; left: 50%; transform: translateX(-50%);
+    font-size: 9.5px; color: #34d399; white-space: nowrap; font-weight: bold;
+  }
+
+  canvas.chart { width: 100%; height: 144px; background: #060c18; border-radius: 6px; border: 1px solid #1c2d4d; margin-bottom: 7px; display: block; }
+
+  .ai-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px; margin-bottom: 8px; }
+  .ai-st { font-size: 11.5px; font-weight: 700; color: #38bdf8; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .ai-body { font-size: 11.6px; line-height: 1.5; color: #e2e8f0; min-height: 76px; }
+  .guardrail {
+    background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35);
+    color: #6ee7b7; font-size: 10.6px; padding: 5px 8px; border-radius: 5px; margin-top: 6px;
+  }
+  .serial-log {
+    background: #040812; border: 1px solid #1e293b; border-radius: 6px; padding: 5px 8px;
+    font-family: Menlo, Monaco, Consolas, monospace; font-size: 10px; color: #38bdf8; height: 70px; overflow-y: auto;
+    margin-bottom: 8px; line-height: 1.4;
+  }
+  .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: auto; }
+
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    align-items: center; justify-content: center; z-index: 999;
+  }
+  .modal-box {
+    background: #fff; color: #1e293b; width: 640px; max-width: 92vw; border-radius: 10px; padding: 18px;
+  }
+  .modal-box h3 { color: #1b365d; border-bottom: 2px solid #1b365d; padding-bottom: 7px; margin-bottom: 10px; font-size: 15px; }
+  .ftable { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
+  .ftable th, .ftable td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+  .ftable th { background: #f1f5f9; width: 24%; color: #1b365d; }
+
+  .btn-cloud { background: linear-gradient(135deg, #0ea5e9, #6366f1); border: 1px solid #7dd3fc; }
+  .btn-cloud.active { background: #059669; border-color: #34d399; }
+  .cloud-drawer {
+    display: none; background: #0a162c; border: 1px solid #2b4c7e; border-radius: 9px;
+    padding: 9px 12px; margin-bottom: 8px;
+  }
+  .cloud-drawer.open { display: block; }
+  .cloud-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; }
+  .cloud-card {
+    background: #071020; border: 1px solid #1b3158; border-radius: 7px; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .cloud-card-title {
+    font-size: 11.5px; font-weight: 700; color: #7dd3fc;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .cloud-status-tag {
+    font-size: 10.5px; color: #94a3b8; background: #12203b;
+    padding: 2px 7px; border-radius: 10px; border: 1px solid #243b66;
+  }
+  .cloud-status-tag.live {
+    color: #6ee7b7; background: rgba(16,185,129,0.14); border-color: #10b981;
+  }
+  .cloud-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; color: #cbd5e1; }
+  .cloud-row label { color: #94a3b8; white-space: nowrap; }
+  .cloud-select, .cloud-input {
+    background: #050b17; border: 1px solid #243d68; color: #f1f5f9;
+    border-radius: 5px; padding: 4px 7px; font-size: 11px; outline: none; flex: 1; min-width: 120px;
+  }
+  .cloud-select:focus, .cloud-input:focus { border-color: #38bdf8; }
+  .cloud-textarea {
+    width: 100%; height: 52px; background: #050b17; border: 1px solid #243d68;
+    border-radius: 5px; padding: 5px 7px; color: #7dd3fc;
+    font-family: Menlo, Monaco, Consolas, monospace; font-size: 10.2px; resize: none; outline: none;
+  }
+  .cloud-textarea:focus { border-color: #38bdf8; }
+  .cloud-meta { font-size: 10.5px; color: #6ee7b7; font-family: Menlo, Monaco, Consolas, monospace; }
+  .cloud-hint { font-size: 10px; color: #64748b; line-height: 1.3; }
+  .cloud-hint code { color: #93c5fd; background: rgba(59,130,246,0.14); padding: 1px 4px; border-radius: 3px; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>
+    医源直连·智控慢病 V6.0
+    <span class="sub">某三甲医院医联体慢病全流程可溯源大模型中枢（医联体全流程实战版）</span>
+    <span class="live-clock" id="liveClock">● LIVE 22:16:49</span>
+  </h1>
+  <div class="hw-controls">
+    <button class="btn-serial" id="btnSerial" onclick="connectSerial()">🔌 连接 ESP32 串口</button>
+    <button class="btn-ghost" id="btnSourceMode" onclick="toggleSourceMode()">📡 数据源：临床回放流</button>
+    <button class="btn-cloud" id="btnCloudDrawer" onclick="toggleCloudDrawer()">☁️ 云端遥测流</button>
+    <button class="btn-cam" onclick="toggleCamera()">📷 底座 OCR 镜头</button>
+    <button class="btn-auto" id="btnAuto" onclick="toggleAutoDemo()">▶ 自动巡演</button>
+    <button class="btn-ghost" onclick="toggleVoice()">🔊 语音：<span id="voiceState">开</span></button>
+    <button class="btn-ghost" onclick="toggleFullScreen()">⛶ 全屏录屏</button>
+  </div>
+</div>
+
+
+<!-- Cloud Storage & Real-Time Telemetry Push Drawer -->
+<div class="cloud-drawer" id="cloudDrawer">
+  <div class="cloud-grid">
+    <div class="cloud-card">
+      <div class="cloud-card-title">
+        <span>☁️ 云存储遥测推送源配置</span>
+        <span class="cloud-status-tag" id="cloudConnBadge">● 待命</span>
+      </div>
+      <div class="cloud-row">
+        <label>推送模式：</label>
+        <select class="cloud-select" id="cloudModeSelect" onchange="onCloudModeChange()">
+          <option value="stream">云端实时遥测流（自动定时推送至平台）</option>
+          <option value="sse">SSE 长连接推送（EventSource 实时流）</option>
+          <option value="poll">HTTPS 接口轮询拉取（JSON 遥测包）</option>
+        </select>
+      </div>
+      <div class="cloud-row" id="cloudUrlRow" style="display:none;">
+        <label>云端地址：</label>
+        <input type="text" class="cloud-input" id="cloudEndpointInput" value="https://telemetry.example.com/api/v1/stream" placeholder="输入 SSE 或 JSON 接口地址">
+      </div>
+      <div class="cloud-row">
+        <label>推送频率：</label>
+        <select class="cloud-select" id="cloudIntervalSelect" onchange="updateCloudInterval()">
+          <option value="1000">1.0s（运动态实时遥测包）</option>
+          <option value="2000" selected="">2.0s（日常穿戴标准上报周期）</option>
+          <option value="5000">5.0s（静息低功耗心跳上报）</option>
+        </select>
+        <button class="btn-cyan btn-mini" id="btnToggleCloudPush" onclick="toggleCloudPush()">▶ 启动云端推送</button>
+      </div>
+      <div class="cloud-meta" id="cloudStatsLine">已接收云端遥测包：0 帧 · 最近延迟：-- ms · 目标队列：HOSP-HTN-0001</div>
+    </div>
+
+    <div class="cloud-card">
+      <div class="cloud-card-title">
+        <span>⚡ 云端 JSON 遥测直投调试器（测试云端 -&gt; 平台全链路）</span>
+        <button class="btn-emerald btn-mini" onclick="injectCustomCloudJson()">⬆ 立即推送该 JSON</button>
+      </div>
+      <textarea class="cloud-textarea" id="cloudJsonPayload">{"source":"CLOUD_STORAGE_BUCKET","node":"LB-Ankle-L","ax":0.92,"ay":0.04,"az":1.48,"hr":84,"spo2":97,"steps":1458,"rssi":-45}</textarea>
+      <div class="cloud-hint">支持任意节点（<code>LB-Wrist</code> / <code>LB-Ankle-L</code> / <code>LB-Ankle-R</code>）与血压/血糖/步态字段，推送后立即驱动示波器、指标卡与串口报文流。</div>
+    </div>
+  </div>
+</div>
+
+<!-- Real-time Hardware Telemetry Bar -->
+<div class="hw-bar">
+  <div class="node-pills">
+    <span style="font-size:11px;color:#94a3b8;font-weight:700;">端侧 USB-C 感知矩阵：</span>
+    <span class="pill online" id="pill-gw"><span class="dot"></span>智联底座 LB-GW-HOSP01</span>
+    <span class="pill online" id="pill-wrist"><span class="dot"></span>无屏手环 LB-Wrist</span>
+    <span class="pill online" id="pill-ankleL"><span class="dot"></span>左脚环 LB-Ankle-L</span>
+    <span class="pill online" id="pill-ankleR"><span class="dot"></span>右脚环 LB-Ankle-R</span>
+  </div>
+  <div class="led-test-group">
+    <span style="font-size:10.5px;color:#94a3b8;">💡 底座灯环实测指令：</span>
+    <button class="btn-red btn-mini" onclick="testRingLed('R')">红灯</button>
+    <button class="btn-amber btn-mini" onclick="testRingLed('Y')">黄灯</button>
+    <button class="btn-emerald btn-mini" onclick="testRingLed('G')">绿灯</button>
+  </div>
+</div>
+
+<!-- One-Click Demo / Hardware Event Triggers -->
+<div class="sim-bar">
+  <span>⚡ 核心路演场景联动（点击切换代表病例＋反向控制底座三色灯环＋语音播报）：</span>
+  <div class="hw-controls">
+    <button class="btn-red" onclick="selectPatientById('HOSP-HTN-0001', true)">① 蓝牙血压+夜间CGM反跳（红灯）</button>
+    <button class="btn-amber" onclick="selectPatientById('HOSP-HTN-0002', true)">② 老式血压计放底座拍照OCR（黄灯）</button>
+    <button class="btn-cyan" onclick="selectPatientById('HOSP-HTN-0003', true)">③ 双脚环抗拎重物步态对比（黄灯）</button>
+    <button class="btn-emerald" onclick="selectPatientById('HOSP-HTN-0004', true)">④ 连续14日达标自动降频（绿灯）</button>
+  </div>
+</div>
+
+<!-- KPI Strip -->
+<div class="kpi-row">
+  <div class="kpi"><div class="kl">医联体在管慢病总人数</div><div class="kv" style="color:#60a5fa;" id="kpi-total">48 <span style="font-size:11.5px;">例</span></div><div class="ks" id="kpi-gw-sub">USB-C底座 39例 | 手机备选 9例</div></div>
+  <div class="kpi"><div class="kl">绿色 · 控制达标队列</div><div class="kv" style="color:#34d399;" id="kpi-green">22 <span style="font-size:11.5px;">例 (45.8%)</span></div><div class="ks">随访频率自动降级为每月1次</div></div>
+  <div class="kpi"><div class="kl">黄色 · 波动与基层干预</div><div class="kv" style="color:#fbbf24;" id="kpi-yellow">16 <span style="font-size:11.5px;">例 (33.3%)</span></div><div class="ks">社区全科医生＋适老方言语音随访</div></div>
+  <div class="kpi"><div class="kl">红色 · 高危预警三甲召回</div><div class="kv" style="color:#f87171;" id="kpi-red">10 <span style="font-size:11.5px;">例 (20.8%)</span></div><div class="ks">直通某三甲医院心内科绿色通道</div></div>
+  <div class="kpi"><div class="kl">指标可溯源率 / 边缘推理延迟</div><div class="kv" style="color:#38bdf8;">100% <span style="font-size:11.5px;" id="latencyVal">/ 45ms</span></div><div class="ks">全队列XAI归因100%覆盖，边缘端轻量化运行</div></div>
+</div>
+
+<!-- Main 3 Columns -->
+<div class="grid-main">
+  <!-- Left: 500-Case Searchable Cohort + Synced Elderly Terminal -->
+  <div class="panel">
+    <div class="p-head"><span>医联体在管慢病队列检索（48例）</span><span style="font-size:10.5px;color:#38bdf8;" id="matchCountTag">显示 48 / 48 例</span></div>
+
+    <div class="cohort-tools">
+      <input type="text" class="search-input" id="searchInput" placeholder="🔍 搜编号(0001~0048)、姓名或合并症(如糖尿病/COPD)..." oninput="renderQueue()">
+      <div class="filter-tabs">
+        <div class="ftab active" id="tab-ALL" onclick="setFilter('ALL')">全部 48</div>
+        <div class="ftab" id="tab-RED" onclick="setFilter('RED')">红 10</div>
+        <div class="ftab" id="tab-YEL" onclick="setFilter('YEL')">黄 16</div>
+        <div class="ftab" id="tab-GRN" onclick="setFilter('GRN')">绿 22</div>
+      </div>
+    </div>
+
+    <div class="p-list" id="patientList"><div class="p-card active">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0001 · 张*建（74岁·男）</strong>
+        <span class="badge b-red">红色高危召回</span>
+      </div>
+      <div class="p-desc">3级 (重度) | 2型糖尿病＋轻度认知障碍(MCI)</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 176/104 | CGM 3.6 | 对称性 0.912</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0002 · 王*兰（58岁·女）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 单纯性高血压</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 152/95 | CGM 5.8 | 对称性 0.964</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0003 · 李*国（71岁·男）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 冠心病＋慢阻肺(COPD)</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 148/88 | CGM 6.1 | 对称性 0.840</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0004 · 赵*华（52岁·男）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 单纯性高血压</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 126/80 | CGM 5.4 | 对称性 0.982</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0005 · 周*伟（57岁·男）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 单纯性高血压</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 128/88 | CGM 6 | 对称性 0.986</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0006 · 王*明（76岁·男）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 慢阻肺(COPD)</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 161/71 | CGM 6.5 | 对称性 0.963</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0007 · 郭*强（72岁·男）</strong>
+        <span class="badge b-red">红色高危召回</span>
+      </div>
+      <div class="p-desc">3级 (重度) | 2型糖尿病＋冠心病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 189/111 | CGM 3 | 对称性 0.896</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0008 · 张*萍（69岁·女）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 2型糖尿病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 124/75 | CGM 6.2 | 对称性 0.963</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0009 · 罗*琴（62岁·女）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 冠心病＋慢阻肺(COPD)</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 141/93 | CGM 4.9 | 对称性 0.854</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0010 · 杨*德（71岁·男）</strong>
+        <span class="badge b-red">红色高危召回</span>
+      </div>
+      <div class="p-desc">3级 (重度) | 2型糖尿病＋轻度认知障碍(MCI)</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 190/98 | CGM 3.7 | 对称性 0.935</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0011 · 黄*红（72岁·女）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 冠心病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 135/81 | CGM 5.7 | 对称性 0.958</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0012 · 林*福（71岁·男）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 2型糖尿病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 159/76 | CGM 6.5 | 对称性 0.919</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0013 · 马*海（78岁·男）</strong>
+        <span class="badge b-red">红色高危召回</span>
+      </div>
+      <div class="p-desc">3级 (重度) | 2型糖尿病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 186/116 | CGM 6.4 | 对称性 0.936</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0014 · 刘*忠（69岁·男）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 单纯性高血压</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 119/81 | CGM 4.4 | 对称性 0.939</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0015 · 胡*军（70岁·男）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 冠心病＋慢阻肺(COPD)</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 141/85 | CGM 4.8 | 对称性 0.850</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0016 · 邓*桂（88岁·女）</strong>
+        <span class="badge b-red">红色高危召回</span>
+      </div>
+      <div class="p-desc">3级 (重度) | 轻度认知障碍(MCI)＋冠心病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 179/99 | CGM 5.8 | 对称性 0.804</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0017 · 高*顺（79岁·男）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 冠心病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 127/82 | CGM 5.2 | 对称性 0.984</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0018 · 梁*明（72岁·男）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 2型糖尿病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 142/96 | CGM 6.5 | 对称性 0.956</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0019 · 陈*芬（74岁·女）</strong>
+        <span class="badge b-red">红色高危召回</span>
+      </div>
+      <div class="p-desc">3级 (重度) | 2型糖尿病＋冠心病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 179/108 | CGM 3.7 | 对称性 0.897</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0020 · 李*才（66岁·男）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 2型糖尿病＋冠心病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 127/74 | CGM 6 | 对称性 0.939</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0021 · 陈*强（67岁·男）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 2型糖尿病＋冠心病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 145/93 | CGM 5.9 | 对称性 0.886</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0022 · 许*发（71岁·男）</strong>
+        <span class="badge b-red">红色高危召回</span>
+      </div>
+      <div class="p-desc">3级 (重度) | 2型糖尿病＋冠心病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 197/110 | CGM 6.4 | 对称性 0.926</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0023 · 何*淑（64岁·女）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 单纯性高血压</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 131/77 | CGM 6.1 | 对称性 0.975</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0024 · 吴*琴（73岁·女）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 慢性肾病(CKD)</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 159/81 | CGM 6.1 | 对称性 0.914</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0025 · 王*兰（80岁·女）</strong>
+        <span class="badge b-red">红色高危召回</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 轻度认知障碍(MCI)＋冠心病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 175/108 | CGM 4.4 | 对称性 0.811</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0026 · 杨*珍（58岁·女）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 2型糖尿病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 126/71 | CGM 4.5 | 对称性 0.978</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0027 · 梁*兰（65岁·女）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 冠心病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 162/76 | CGM 4.8 | 对称性 0.951</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0028 · 周*英（74岁·女）</strong>
+        <span class="badge b-red">红色高危召回</span>
+      </div>
+      <div class="p-desc">3级 (重度) | 2型糖尿病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 191/97 | CGM 3.2 | 对称性 0.913</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0029 · 罗*文（56岁·男）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 单纯性高血压</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 121/78 | CGM 5.8 | 对称性 0.970</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0030 · 郑*国（81岁·男）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">3级 (重度) | 冠心病＋慢阻肺(COPD)</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 149/90 | CGM 6.2 | 对称性 0.882</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0031 · 黄*华（74岁·男）</strong>
+        <span class="badge b-red">红色高危召回</span>
+      </div>
+      <div class="p-desc">3级 (重度) | 单纯性高血压</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 191/113 | CGM 6.5 | 对称性 0.919</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0032 · 赵*海（67岁·男）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 2型糖尿病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 116/67 | CGM 4.5 | 对称性 0.978</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0033 · 陈*芳（81岁·女）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">3级 (重度) | 2型糖尿病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 155/93 | CGM 5.5 | 对称性 0.956</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0034 · 高*桂（77岁·女）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 单纯性高血压</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 124/78 | CGM 5.1 | 对称性 0.980</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0035 · 罗*梅（74岁·女）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">3级 (重度) | 冠心病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 148/89 | CGM 5.5 | 对称性 0.854</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0036 · 唐*忠（85岁·男）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 2型糖尿病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 129/79 | CGM 5.4 | 对称性 0.984</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0037 · 赵*霞（78岁·女）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 单纯性高血压</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 159/72 | CGM 6.4 | 对称性 0.915</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0038 · 周*顺（60岁·男）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 单纯性高血压</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 120/85 | CGM 5.3 | 对称性 0.943</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0039 · 徐*萍（80岁·女）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 冠心病＋慢阻肺(COPD)</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 143/93 | CGM 6 | 对称性 0.863</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0040 · 宋*敏（66岁·女）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 单纯性高血压</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 128/77 | CGM 6.1 | 对称性 0.943</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0041 · 周*桂（66岁·女）</strong>
+        <span class="badge b-yellow">黄色基层干预</span>
+      </div>
+      <div class="p-desc">3级 (重度) | 慢阻肺(COPD)</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 147/94 | CGM 4.6 | 对称性 0.936</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0042 · 曹*良（62岁·男）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 冠心病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 135/81 | CGM 5.2 | 对称性 0.963</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0043 · 杨*福（64岁·男）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 冠心病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 130/82 | CGM 5.2 | 对称性 0.975</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0044 · 韩*珍（67岁·女）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 2型糖尿病＋冠心病</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 129/74 | CGM 5.7 | 对称性 0.986</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0045 · 吴*文（61岁·男）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 慢性肾病(CKD)</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 125/79 | CGM 4.5 | 对称性 0.938</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0046 · 唐*玉（78岁·女）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">1级 (轻度) | 单纯性高血压</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 125/68 | CGM 4.8 | 对称性 0.982</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0047 · 黄*荣（67岁·男）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 单纯性高血压</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 137/69 | CGM 5.7 | 对称性 0.952</div>
+    </div><div class="p-card">
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">HOSP-HTN-0048 · 曹*琴（71岁·女）</strong>
+        <span class="badge b-green">绿色控制达标</span>
+      </div>
+      <div class="p-desc">2级 (中度) | 慢性肾病(CKD)</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 129/68 | CGM 5.4 | 对称性 0.978</div>
+    </div></div>
+
+    <div class="elder-box">
+      <div class="elder-title"><span>📱 老人端同步视图（底座/小程序）</span><span style="color:#34d399;">● 实时同步</span></div>
+      <div class="elder-screen">
+        <div style="font-size:10.8px;color:#475569;" id="elder-name">张*建（74岁·男）· USB-C智联底座</div>
+        <div class="elder-bp" id="elder-bp" style="color: rgb(220, 38, 38);">血压 176.0 / 104.0 mmHg（红色高危召回）</div>
+        <div style="font-size:11px;color:#1e293b;line-height:1.36;" id="elder-tip">⚠️ 切勿自行加倍服降压药！已自动为您预约某三甲医院心内科绿色通道。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Center: Gateway Status + Webcam OCR + Live Dual Waveforms -->
+  <div class="panel">
+    <div class="p-head">
+      <span>端侧智联底座与多模态生理波形示波器</span>
+      <span id="gwModeLabel" style="font-size:10.8px;color:#38bdf8;">USB-C智联底座 + 手环/双脚环/CGM</span>
+    </div>
+
+    <!-- Webcam OCR Drawer -->
+    <div class="ocr-drawer" id="ocrDrawer">
+      <div class="cam-wrap">
+        <video id="webcamVideo" autoplay="" playsinline=""></video>
+        <div class="reticle"></div>
+      </div>
+      <div>
+        <div style="font-size:11.5px;font-weight:700;color:#93c5fd;margin-bottom:4px;">📷 底座倾斜放表支架 · 实时视觉抓拍 OCR 识屏</div>
+        <div style="font-size:10.8px;color:#94a3b8;margin-bottom:6px;">将老式无蓝牙血压计/血糖仪放入底座支架并对齐绿色虚线框，点击抓拍自动结构化入库：</div>
+        <button class="btn-amber" onclick="captureOcrFrame()">📸 放表抓拍并执行 OCR 识屏</button>
+        <span id="ocrResultTag" style="font-size:11px;color:#34d399;margin-left:7px;font-weight:bold;"></span>
+      </div>
+    </div>
+
+    <div class="gw-status">
+      <div class="led led-R" id="ledBadge">RED</div>
+      <div style="flex:1;">
+        <div style="font-size:11.8px;font-weight:700;" id="gwTitleLine">USB-C智联底座 + 手环/双脚环/CGM（HOSP-HTN-0001）· 双向指令实时联动</div>
+        <div class="voice-msg" id="voiceText">🔊 底座方言语音：“张大爷，您今早高压176偏高，且凌晨血糖3.6偏低，先坐着歇会儿，切勿自行加倍吃药，我已通知某三甲医院医生！”</div>
+      </div>
+    </div>
+
+    <div class="vitals-4">
+      <div class="vbox" id="box-bp">
+        <div class="vl">直连收缩压/舒张压</div>
+        <div class="vv" id="v-bp" style="color:#f87171;">176.0/104.0</div>
+        <div class="vs" id="s-bp">晨峰增幅 +38.0 mmHg</div>
+      </div>
+      <div class="vbox" id="box-cgm">
+        <div class="vl">CGM凌晨最低血糖</div>
+        <div class="vv" id="v-cgm" style="color:#fbbf24;">3.6 mmol/L</div>
+        <div class="vs" id="s-cgm">凌晨低血糖反跳警报</div>
+      </div>
+      <div class="vbox" id="box-hr">
+        <div class="vl">实时脉搏心率/血氧</div>
+        <div class="vv" id="v-hr" style="color:#38bdf8;">89 / 97%</div>
+        <div class="vs" id="s-hr">IBI间期 674ms</div>
+      </div>
+      <div class="vbox" id="box-gait">
+        <div class="vl">双脚环步态对称性</div>
+        <div class="vv" id="v-gait" style="color:#34d399;">0.912 (1457步)</div>
+        <div class="vs" id="s-gait">着地冲击触发计步</div>
+      </div>
+    </div>
+
+    <div style="font-size:11px;color:#94a3b8;margin-bottom:2px;display:flex;justify-content:space-between;">
+      <span>📈 生物力学步态示波器（100Hz 垂直合加速度 | 足跟着地奇异点实时触发计步）</span>
+      <span style="color:#34d399;" id="syncErrTag">双脚环时钟同步误差: 1.3ms</span>
+    </div>
+    <canvas class="chart" id="gaitCanvas" width="580" height="144"></canvas>
+
+    <div style="font-size:11px;color:#94a3b8;margin-bottom:2px;display:flex;justify-content:space-between;">
+      <span>💓 动脉容积脉搏波 PPG（含重搏切迹与呼吸调制）＋ 24h动态血压/夜间CGM耦合</span>
+      <span style="color:#38bdf8;" id="ppgFeatureTag">血管弹性尚可：轻度切迹延迟</span>
+    </div>
+    <canvas class="chart" id="bpCanvas" width="580" height="140"></canvas>
+  </div>
+
+  <!-- Right: Dual-Engine AI Evidence Chain + Serial Log -->
+  <div class="panel">
+    <div class="p-head">
+      <span>双引擎 AI 归因与100%可溯源决策</span>
+      <span id="confBadge" class="badge b-red">置信度 98.4%</span>
+    </div>
+
+    <div class="ai-card">
+      <div class="ai-st"><span>① 混合高斯图模型（GGM / XAI）多病共存归因</span><span style="color:#6ee7b7;font-size:10.5px;">● 数据集同源字段</span></div>
+      <div class="ai-body" id="xaiBody"><b>[HOSP-HTN-0001 · 3级 (重度) · 2型糖尿病＋轻度认知障碍(MCI)]</b><br>【夜间低血糖诱发晨峰反跳】凌晨02:30皮下CGM探底3.6mmol/L诱发交感反跳(权重0.41)＋晨峰收缩压陡升38mmHg至176/104mmHg(权重0.36)＋近3日步数骤降至1450步(权重0.23)。溯源《国家基层高血压防治管理指南》第4.2/5.3条：启动三甲心内科绿色召回，严禁盲目加倍晨起降压药。</div>
+    </div>
+
+    <div class="ai-card">
+      <div class="ai-st"><span>② 垂直大模型个性化处方与指南溯源（med_rspo）</span><span style="color:#93c5fd;font-size:10.5px;">100%溯源</span></div>
+      <div class="ai-body" id="llmBody"><b></b>【处置建议】1. 立即启动某三甲医院心内科绿色召回通道，评估夜间低血糖诱发反跳性高血压，避免盲目加量晨起降压药；2. 暂缓户外快走，改为室内陪护平地慢走；3. 同步向子女微信推送用药核查提醒。<br><span style="color:#93c5fd;font-size:10.6px;"></span>📖 溯源：《国家基层高血压防治管理指南》第4.2条及第5.3条。</div>
+      <div class="guardrail" id="guardrailBox">🛡️ 临床规则护栏校验通过：已自动拦截“加倍补服降压药”及“高强度运动”禁忌建议。</div>
+    </div>
+
+    <div style="font-size:10.8px;color:#64748b;margin-bottom:2px;display:flex;justify-content:space-between;">
+      <span>📡 V0.5 BLE GATT 20B 十六进制原始帧 &amp; USB 串口双向报文流</span>
+      <span style="color:#34d399;">● 实时直连</span>
+    </div>
+    <div class="serial-log" id="serialLog"><div>[22:15:57] 载入病例 [HOSP-HTN-0001] 张*建 分级=红色高危召回 置信度=98.4%</div><div>[22:16:00] BLE_RAW [AA 01 14 58 61 00 AE 8F 04 55] -&gt; LB-Wrist hr=88bpm spo2=97%</div><div>[22:16:02] BLE_RAW [AA 01 14 58 61 00 AE 8F 04 55] -&gt; LB-Wrist hr=88bpm spo2=97%</div><div>[22:16:06] BLE_RAW [AA 01 14 57 61 00 AE 8F 04 55] -&gt; LB-Wrist hr=87bpm spo2=97%</div><div>[22:16:08] BLE_RAW [AA 01 14 57 61 00 AE 8F 04 55] -&gt; LB-Wrist hr=87bpm spo2=97%</div><div>[22:16:11] BLE_RAW [AA 02 14 57 61 00 AE 8F 04 55] -&gt; LB-Ankle-L steps=1454 sym=0.912</div><div>[22:16:13] BLE_RAW [AA 02 14 57 61 00 AE 8F 04 55] -&gt; LB-Ankle-L steps=1454 sym=0.912</div><div>[22:16:16] BLE_RAW [AA 01 14 57 61 00 AE 8F 04 55] -&gt; LB-Wrist hr=87bpm spo2=97%</div><div>[22:16:18] BLE_RAW [AA 02 14 57 61 00 AE 8F 04 55] -&gt; LB-Ankle-L steps=1454 sym=0.912</div><div>[22:16:21] BLE_RAW [AA 03 14 57 61 00 AE 8F 04 55] -&gt; LB-Ankle-R steps=1454 sym=0.912</div><div>[22:16:24] BLE_RAW [AA 01 14 57 61 00 AE 8F 04 55] -&gt; LB-Wrist hr=87bpm spo2=97%</div><div>[22:16:26] BLE_RAW [AA 02 14 57 61 00 AE 8F 04 55] -&gt; LB-Ankle-L steps=1454 sym=0.912</div><div>[22:16:29] BLE_RAW [AA 01 14 57 61 00 AE 8F 04 55] -&gt; LB-Wrist hr=87bpm spo2=97%</div><div>[22:16:31] BLE_RAW [AA 03 14 57 61 00 AE 8F 04 55] -&gt; LB-Ankle-R steps=1454 sym=0.912</div><div>[22:16:34] BLE_RAW [AA 01 14 57 61 00 AE 8F 04 55] -&gt; LB-Wrist hr=87bpm spo2=97%</div><div>[22:16:37] BLE_RAW [AA 01 14 57 61 00 AE 8F 04 55] -&gt; LB-Wrist hr=87bpm spo2=97%</div><div>[22:16:39] BLE_RAW [AA 03 14 57 61 00 AE 8F 04 55] -&gt; LB-Ankle-R steps=1454 sym=0.912</div><div>[22:16:42] BLE_RAW [AA 01 14 57 61 00 AE 8F 04 55] -&gt; LB-Wrist hr=87bpm spo2=97%</div><div>[22:16:44] BLE_RAW [AA 03 14 57 61 00 AF 8F 04 55] -&gt; LB-Ankle-R steps=1455 sym=0.912</div><div>[22:16:46] BLE_RAW [AA 02 14 58 61 00 AF 8F 04 55] -&gt; LB-Ankle-L steps=1455 sym=0.912</div><div>[22:16:49] BLE_RAW [AA 03 14 59 61 00 B1 8F 04 55] -&gt; LB-Ankle-R steps=1457 sym=0.912</div></div>
+
+    <div class="btn-pair">
+      <button class="btn-red" onclick="showModal('referral')">🏥 一键推送某三甲医院绿色召回</button>
+      <button class="btn-cyan" onclick="showModal('pubhealth')">📋 一键生成公卫随访记录表</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target.id==='modalBg')this.style.display='none'">
+  <div class="modal-box">
+    <h3 id="mTitle">国家基本公共卫生服务 · 高血压患者随访服务记录表</h3>
+    <div id="mBody"></div>
+    <div style="text-align:right;">
+      <button class="btn-emerald" onclick="confirmArchive()">✔ 基层全科医生一键确认并归档HIS系统</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COHORT = [{"id":"HOSP-HTN-0001","name":"张*建","sex":"男","age":74,"grade":"3级 (重度)","comorb":"2型糖尿病＋轻度认知障碍(MCI)","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":176.0,"dbp":104.0,"surge":38.0,"cgm":3.6,"hr":88,"spo2":97,"sym":0.912,"steps":1450,"risk":"红色高危召回","conf":"98.4%","xai":"【夜间低血糖诱发晨峰反跳】凌晨02:30皮下CGM探底3.6mmol/L诱发交感反跳(权重0.41)＋晨峰收缩压陡升38mmHg至176/104mmHg(权重0.36)＋近3日步数骤降至1450步(权重0.23)。溯源《国家基层高血压防治管理指南》第4.2/5.3条：启动三甲心内科绿色召回，严禁盲目加倍晨起降压药。"},{"id":"HOSP-HTN-0002","name":"王*兰","sex":"女","age":58,"grade":"2级 (中度)","comorb":"单纯性高血压","gw":"USB-C智联底座拍照OCR + 方言语音互动","sbp":152.0,"dbp":95.0,"surge":24.0,"cgm":5.8,"hr":76,"spo2":98,"sym":0.964,"steps":5200,"risk":"黄色基层干预","conf":"95.1%","xai":"【非杓型血压波动＋高钠暴露】底座OCR连续5日识别晚间血压偏高(152/95mmHg，权重0.52)，晚间步行负荷不足(权重0.31)。溯源《国家基层高血压防治管理指南》第6.1条：启动社区全科医生随访＋方言语音控盐与晚饭后35分钟快走处方。"},{"id":"HOSP-HTN-0003","name":"李*国","sex":"男","age":71,"grade":"1级 (轻度)","comorb":"冠心病＋慢阻肺(COPD)","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":148.0,"dbp":88.0,"surge":21.0,"cgm":6.1,"hr":82,"spo2":93,"sym":0.84,"steps":3120,"risk":"黄色基层干预","conf":"96.3%","xai":"【心肺储备受限＋下肢步态不对称】单腕设备受拎菜篮等长收缩干扰漏检，双脚环精准捕获步态对称性降至0.840(权重0.49)伴血氧93%(权重0.33)。溯源《国家基层高血压防治管理指南》第7.4条：拦截常规快走，改为2×15min平地慢走＋缩唇呼吸训练。"},{"id":"HOSP-HTN-0004","name":"赵*华","sex":"男","age":52,"grade":"1级 (轻度)","comorb":"单纯性高血压","gw":"智能手机微信小程序轻量网关 (备选模式)","sbp":126.0,"dbp":80.0,"surge":11.0,"cgm":5.4,"hr":68,"spo2":99,"sym":0.982,"steps":7840,"risk":"绿色控制达标","conf":"98.9%","xai":"【连续14日达标稳态】早晚血压稳定于126/80mmHg(达标率100%)，晨峰增幅仅11mmHg，日均步数7840步、步态对称性0.982。溯源《国家基层高血压防治管理指南》第8.1条：维持原方案，随访周期自动降频为每月1次。"},{"id":"HOSP-HTN-0005","name":"周*伟","sex":"男","age":57,"grade":"2级 (中度)","comorb":"单纯性高血压","gw":"智能手机微信小程序轻量网关 (备选模式)","sbp":127.8,"dbp":87.5,"surge":18.9,"cgm":6.0,"hr":82,"spo2":98,"sym":0.986,"steps":7140,"risk":"绿色控制达标","conf":"96.2%","xai":"【连续达标稳态】连续14日直连血压稳定于128/88mmHg(晨峰增幅19mmHg)，夜间CGM最低6.0mmol/L无低血糖，双脚环步态对称性0.986(日均7140步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0006","name":"王*明","sex":"男","age":76,"grade":"2级 (中度)","comorb":"慢阻肺(COPD)","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":161.0,"dbp":70.7,"surge":25.9,"cgm":6.5,"hr":77,"spo2":96,"sym":0.963,"steps":5722,"risk":"黄色基层干预","conf":"94.8%","xai":"【老年单纯收缩期高血压(脉压差90mmHg)】收缩压161mmHg轻中度升高而舒张压71mmHg偏低(动脉顺应性下降，权重0.54)。溯源《国家基层高血压防治管理指南》第7.1条：启动社区平稳降压随访，避免舒张压过度降低影响冠脉灌注。"},{"id":"HOSP-HTN-0007","name":"郭*强","sex":"男","age":72,"grade":"3级 (重度)","comorb":"2型糖尿病＋冠心病","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":189.2,"dbp":111.3,"surge":40.7,"cgm":3.0,"hr":92,"spo2":94,"sym":0.896,"steps":2819,"risk":"红色高危召回","conf":"98.2%","xai":"【夜间低血糖诱发晨峰反跳】凌晨CGM探底3.0mmol/L诱发交感兴奋(权重0.43)＋晨峰收缩压陡升41mmHg至189/111mmHg(权重0.37)＋心率92bpm。溯源《国家基层高血压防治管理指南》第4.2/5.3条：启动三甲心内科绿色召回，优先调整晚间降糖方案，严禁盲目加倍降压药。"},{"id":"HOSP-HTN-0008","name":"张*萍","sex":"女","age":69,"grade":"1级 (轻度)","comorb":"2型糖尿病","gw":"智能手机微信小程序轻量网关 (备选模式)","sbp":123.9,"dbp":75.3,"surge":19.6,"cgm":6.2,"hr":59,"spo2":98,"sym":0.963,"steps":7129,"risk":"绿色控制达标","conf":"96.7%","xai":"【连续达标稳态】连续14日直连血压稳定于124/75mmHg(晨峰增幅20mmHg)，夜间CGM最低6.2mmol/L无低血糖，双脚环步态对称性0.963(日均7129步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0009","name":"罗*琴","sex":"女","age":62,"grade":"2级 (中度)","comorb":"冠心病＋慢阻肺(COPD)","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":140.5,"dbp":92.5,"surge":26.7,"cgm":4.9,"hr":84,"spo2":93,"sym":0.854,"steps":2775,"risk":"黄色基层干预","conf":"95.3%","xai":"【心肺储备受限＋下肢步态对称性下降(0.854)】双脚环捕获支撑相轻度不对称(权重0.48)伴手环血氧93%(权重0.34)。溯源《国家基层高血压防治管理指南》第7.4条：护栏自动拦截快走处方，下调为分次平地慢走＋缩唇呼吸训练。"},{"id":"HOSP-HTN-0010","name":"杨*德","sex":"男","age":71,"grade":"3级 (重度)","comorb":"2型糖尿病＋轻度认知障碍(MCI)","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":189.7,"dbp":98.0,"surge":42.2,"cgm":3.7,"hr":88,"spo2":96,"sym":0.935,"steps":2663,"risk":"红色高危召回","conf":"98.2%","xai":"【夜间低血糖诱发晨峰反跳】凌晨CGM探底3.7mmol/L诱发交感兴奋(权重0.43)＋晨峰收缩压陡升42mmHg至190/98mmHg(权重0.37)＋心率88bpm。溯源《国家基层高血压防治管理指南》第4.2/5.3条：启动三甲心内科绿色召回，优先调整晚间降糖方案，严禁盲目加倍降压药。"},{"id":"HOSP-HTN-0011","name":"黄*红","sex":"女","age":72,"grade":"1级 (轻度)","comorb":"冠心病","gw":"USB-C智联底座拍照OCR + 方言语音互动","sbp":134.7,"dbp":81.4,"surge":21.2,"cgm":5.7,"hr":70,"spo2":97,"sym":0.958,"steps":7007,"risk":"绿色控制达标","conf":"96.9%","xai":"【连续达标稳态】连续14日直连血压稳定于135/81mmHg(晨峰增幅21mmHg)，夜间CGM最低5.7mmol/L无低血糖，双脚环步态对称性0.958(日均7007步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0012","name":"林*福","sex":"男","age":71,"grade":"2级 (中度)","comorb":"2型糖尿病","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":158.7,"dbp":76.4,"surge":21.1,"cgm":6.5,"hr":80,"spo2":94,"sym":0.919,"steps":4491,"risk":"黄色基层干预","conf":"95.0%","xai":"【老年单纯收缩期高血压(脉压差82mmHg)】收缩压159mmHg轻中度升高而舒张压76mmHg偏低(动脉顺应性下降，权重0.54)。溯源《国家基层高血压防治管理指南》第7.1条：启动社区平稳降压随访，避免舒张压过度降低影响冠脉灌注。"},{"id":"HOSP-HTN-0013","name":"马*海","sex":"男","age":78,"grade":"3级 (重度)","comorb":"2型糖尿病","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":185.5,"dbp":115.9,"surge":34.5,"cgm":6.4,"hr":100,"spo2":92,"sym":0.936,"steps":3181,"risk":"红色高危召回","conf":"98.2%","xai":"【3级重度高血压失控危象】直连收缩压达186mmHg/舒张压116mmHg(连续高危超标，权重0.58)，合并2型糖尿病(权重0.27)。溯源《国家基层高血压防治管理指南》第4.1条：底座红灯声光预警，一键开启某三甲医院心内科绿色通道转诊。"},{"id":"HOSP-HTN-0014","name":"刘*忠","sex":"男","age":69,"grade":"2级 (中度)","comorb":"单纯性高血压","gw":"智能手机微信小程序轻量网关 (备选模式)","sbp":119.3,"dbp":81.4,"surge":18.7,"cgm":4.4,"hr":77,"spo2":98,"sym":0.939,"steps":5881,"risk":"绿色控制达标","conf":"97.6%","xai":"【连续达标稳态】连续14日直连血压稳定于119/81mmHg(晨峰增幅19mmHg)，夜间CGM最低4.4mmol/L无低血糖，双脚环步态对称性0.939(日均5881步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0015","name":"胡*军","sex":"男","age":70,"grade":"2级 (中度)","comorb":"冠心病＋慢阻肺(COPD)","gw":"USB-C智联底座拍照OCR + 方言语音互动","sbp":141.4,"dbp":85.3,"surge":23.3,"cgm":4.8,"hr":93,"spo2":93,"sym":0.85,"steps":2690,"risk":"黄色基层干预","conf":"95.8%","xai":"【心肺储备受限＋下肢步态对称性下降(0.850)】双脚环捕获支撑相轻度不对称(权重0.48)伴手环血氧93%(权重0.34)。溯源《国家基层高血压防治管理指南》第7.4条：护栏自动拦截快走处方，下调为分次平地慢走＋缩唇呼吸训练。"},{"id":"HOSP-HTN-0016","name":"邓*桂","sex":"女","age":88,"grade":"3级 (重度)","comorb":"轻度认知障碍(MCI)＋冠心病","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":178.5,"dbp":98.5,"surge":29.9,"cgm":5.8,"hr":92,"spo2":92,"sym":0.804,"steps":1100,"risk":"红色高危召回","conf":"98.3%","xai":"【跌倒与脑卒中早期先兆】双脚环捕捉到重度支撑相不对称(对称性0.804，权重0.46)＋日均步数骤降至1100步(权重0.29)伴血压178/98mmHg。溯源《国家基层高血压防治管理指南》第4.3条：拦截全部户外步行任务，立即推送神经/心内科联合召回。"},{"id":"HOSP-HTN-0017","name":"高*顺","sex":"男","age":79,"grade":"1级 (轻度)","comorb":"冠心病","gw":"智能手机微信小程序轻量网关 (备选模式)","sbp":126.9,"dbp":82.2,"surge":15.6,"cgm":5.2,"hr":74,"spo2":95,"sym":0.984,"steps":7818,"risk":"绿色控制达标","conf":"96.6%","xai":"【连续达标稳态】连续14日直连血压稳定于127/82mmHg(晨峰增幅16mmHg)，夜间CGM最低5.2mmol/L无低血糖，双脚环步态对称性0.984(日均7818步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0018","name":"梁*明","sex":"男","age":72,"grade":"2级 (中度)","comorb":"2型糖尿病","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":141.8,"dbp":96.1,"surge":33.3,"cgm":6.5,"hr":82,"spo2":95,"sym":0.956,"steps":3575,"risk":"黄色基层干预","conf":"95.0%","xai":"【非杓型血压波动＋高钠饮食暴露】直连血压142/96mmHg(晨峰增幅33mmHg，权重0.49)，晚间有氧活动量偏低(日均3575步，权重0.27)。溯源《国家基层高血压防治管理指南》第6.1条：派发社区全科医生48h随访工单，推送限盐(<5g/d)与餐后快走处方。"},{"id":"HOSP-HTN-0019","name":"陈*芬","sex":"女","age":74,"grade":"3级 (重度)","comorb":"2型糖尿病＋冠心病","gw":"USB-C智联底座拍照OCR + 方言语音互动","sbp":179.4,"dbp":108.0,"surge":35.6,"cgm":3.7,"hr":93,"spo2":95,"sym":0.897,"steps":2850,"risk":"红色高危召回","conf":"97.9%","xai":"【夜间低血糖诱发晨峰反跳】凌晨CGM探底3.7mmol/L诱发交感兴奋(权重0.43)＋晨峰收缩压陡升36mmHg至179/108mmHg(权重0.37)＋心率93bpm。溯源《国家基层高血压防治管理指南》第4.2/5.3条：启动三甲心内科绿色召回，优先调整晚间降糖方案，严禁盲目加倍降压药。"},{"id":"HOSP-HTN-0020","name":"李*才","sex":"男","age":66,"grade":"2级 (中度)","comorb":"2型糖尿病＋冠心病","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":126.5,"dbp":74.4,"surge":11.0,"cgm":6.0,"hr":81,"spo2":97,"sym":0.939,"steps":9117,"risk":"绿色控制达标","conf":"98.4%","xai":"【连续达标稳态】连续14日直连血压稳定于126/74mmHg(晨峰增幅11mmHg)，夜间CGM最低6.0mmol/L无低血糖，双脚环步态对称性0.939(日均9117步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0021","name":"陈*强","sex":"男","age":67,"grade":"2级 (中度)","comorb":"2型糖尿病＋冠心病","gw":"USB-C智联底座拍照OCR + 方言语音互动","sbp":145.1,"dbp":92.6,"surge":18.6,"cgm":5.9,"hr":82,"spo2":94,"sym":0.886,"steps":3551,"risk":"黄色基层干预","conf":"95.1%","xai":"【心肺储备受限＋下肢步态对称性下降(0.886)】双脚环捕获支撑相轻度不对称(权重0.48)伴手环血氧94%(权重0.34)。溯源《国家基层高血压防治管理指南》第7.4条：护栏自动拦截快走处方，下调为分次平地慢走＋缩唇呼吸训练。"},{"id":"HOSP-HTN-0022","name":"许*发","sex":"男","age":71,"grade":"3级 (重度)","comorb":"2型糖尿病＋冠心病","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":196.9,"dbp":109.5,"surge":33.1,"cgm":6.4,"hr":84,"spo2":95,"sym":0.926,"steps":3274,"risk":"红色高危召回","conf":"98.5%","xai":"【3级重度高血压失控危象】直连收缩压达197mmHg/舒张压110mmHg(连续高危超标，权重0.58)，合并2型糖尿病＋冠心病(权重0.27)。溯源《国家基层高血压防治管理指南》第4.1条：底座红灯声光预警，一键开启某三甲医院心内科绿色通道转诊。"},{"id":"HOSP-HTN-0023","name":"何*淑","sex":"女","age":64,"grade":"1级 (轻度)","comorb":"单纯性高血压","gw":"智能手机微信小程序轻量网关 (备选模式)","sbp":130.6,"dbp":77.2,"surge":20.2,"cgm":6.1,"hr":83,"spo2":95,"sym":0.975,"steps":9060,"risk":"绿色控制达标","conf":"96.9%","xai":"【连续达标稳态】连续14日直连血压稳定于131/77mmHg(晨峰增幅20mmHg)，夜间CGM最低6.1mmol/L无低血糖，双脚环步态对称性0.975(日均9060步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0024","name":"吴*琴","sex":"女","age":73,"grade":"2级 (中度)","comorb":"慢性肾病(CKD)","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":159.3,"dbp":80.6,"surge":24.5,"cgm":6.1,"hr":62,"spo2":97,"sym":0.914,"steps":5251,"risk":"黄色基层干预","conf":"95.0%","xai":"【老年单纯收缩期高血压(脉压差79mmHg)】收缩压159mmHg轻中度升高而舒张压81mmHg偏低(动脉顺应性下降，权重0.54)。溯源《国家基层高血压防治管理指南》第7.1条：启动社区平稳降压随访，避免舒张压过度降低影响冠脉灌注。"},{"id":"HOSP-HTN-0025","name":"王*兰","sex":"女","age":80,"grade":"2级 (中度)","comorb":"轻度认知障碍(MCI)＋冠心病","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":175.2,"dbp":107.7,"surge":35.8,"cgm":4.4,"hr":81,"spo2":90,"sym":0.811,"steps":1768,"risk":"红色高危召回","conf":"98.3%","xai":"【跌倒与脑卒中早期先兆】双脚环捕捉到重度支撑相不对称(对称性0.811，权重0.46)＋日均步数骤降至1768步(权重0.29)伴血压175/108mmHg。溯源《国家基层高血压防治管理指南》第4.3条：拦截全部户外步行任务，立即推送神经/心内科联合召回。"},{"id":"HOSP-HTN-0026","name":"杨*珍","sex":"女","age":58,"grade":"1级 (轻度)","comorb":"2型糖尿病","gw":"USB-C智联底座拍照OCR + 方言语音互动","sbp":125.7,"dbp":70.5,"surge":20.4,"cgm":4.5,"hr":59,"spo2":97,"sym":0.978,"steps":7384,"risk":"绿色控制达标","conf":"97.7%","xai":"【连续达标稳态】连续14日直连血压稳定于126/70mmHg(晨峰增幅20mmHg)，夜间CGM最低4.5mmol/L无低血糖，双脚环步态对称性0.978(日均7384步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0027","name":"梁*兰","sex":"女","age":65,"grade":"2级 (中度)","comorb":"冠心病","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":161.5,"dbp":75.5,"surge":24.2,"cgm":4.8,"hr":78,"spo2":97,"sym":0.951,"steps":5126,"risk":"黄色基层干预","conf":"95.9%","xai":"【老年单纯收缩期高血压(脉压差86mmHg)】收缩压162mmHg轻中度升高而舒张压76mmHg偏低(动脉顺应性下降，权重0.54)。溯源《国家基层高血压防治管理指南》第7.1条：启动社区平稳降压随访，避免舒张压过度降低影响冠脉灌注。"},{"id":"HOSP-HTN-0028","name":"周*英","sex":"女","age":74,"grade":"3级 (重度)","comorb":"2型糖尿病","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":190.8,"dbp":97.0,"surge":43.8,"cgm":3.2,"hr":95,"spo2":95,"sym":0.913,"steps":2226,"risk":"红色高危召回","conf":"97.7%","xai":"【夜间低血糖诱发晨峰反跳】凌晨CGM探底3.2mmol/L诱发交感兴奋(权重0.43)＋晨峰收缩压陡升44mmHg至191/97mmHg(权重0.37)＋心率95bpm。溯源《国家基层高血压防治管理指南》第4.2/5.3条：启动三甲心内科绿色召回，优先调整晚间降糖方案，严禁盲目加倍降压药。"},{"id":"HOSP-HTN-0029","name":"罗*文","sex":"男","age":56,"grade":"1级 (轻度)","comorb":"单纯性高血压","gw":"USB-C智联底座拍照OCR + 方言语音互动","sbp":121.1,"dbp":78.0,"surge":10.0,"cgm":5.8,"hr":74,"spo2":95,"sym":0.97,"steps":6221,"risk":"绿色控制达标","conf":"97.7%","xai":"【连续达标稳态】连续14日直连血压稳定于121/78mmHg(晨峰增幅10mmHg)，夜间CGM最低5.8mmol/L无低血糖，双脚环步态对称性0.970(日均6221步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0030","name":"郑*国","sex":"男","age":81,"grade":"3级 (重度)","comorb":"冠心病＋慢阻肺(COPD)","gw":"USB-C智联底座拍照OCR + 方言语音互动","sbp":149.1,"dbp":90.3,"surge":25.2,"cgm":6.2,"hr":80,"spo2":94,"sym":0.882,"steps":4017,"risk":"黄色基层干预","conf":"95.0%","xai":"【心肺储备受限＋下肢步态对称性下降(0.882)】双脚环捕获支撑相轻度不对称(权重0.48)伴手环血氧94%(权重0.34)。溯源《国家基层高血压防治管理指南》第7.4条：护栏自动拦截快走处方，下调为分次平地慢走＋缩唇呼吸训练。"},{"id":"HOSP-HTN-0031","name":"黄*华","sex":"男","age":74,"grade":"3级 (重度)","comorb":"单纯性高血压","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":190.9,"dbp":113.3,"surge":32.9,"cgm":6.5,"hr":98,"spo2":94,"sym":0.919,"steps":1540,"risk":"红色高危召回","conf":"98.1%","xai":"【3级重度高血压失控危象】直连收缩压达191mmHg/舒张压113mmHg(连续高危超标，权重0.58)，合并单纯性高血压(权重0.27)。溯源《国家基层高血压防治管理指南》第4.1条：底座红灯声光预警，一键开启某三甲医院心内科绿色通道转诊。"},{"id":"HOSP-HTN-0032","name":"赵*海","sex":"男","age":67,"grade":"1级 (轻度)","comorb":"2型糖尿病","gw":"USB-C智联底座拍照OCR + 方言语音互动","sbp":115.7,"dbp":66.7,"surge":8.5,"cgm":4.5,"hr":70,"spo2":98,"sym":0.978,"steps":9232,"risk":"绿色控制达标","conf":"99.0%","xai":"【连续达标稳态】连续14日直连血压稳定于116/67mmHg(晨峰增幅8mmHg)，夜间CGM最低4.5mmol/L无低血糖，双脚环步态对称性0.978(日均9232步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0033","name":"陈*芳","sex":"女","age":81,"grade":"3级 (重度)","comorb":"2型糖尿病","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":154.7,"dbp":92.9,"surge":22.7,"cgm":5.5,"hr":77,"spo2":95,"sym":0.956,"steps":4022,"risk":"黄色基层干预","conf":"95.8%","xai":"【非杓型血压波动＋高钠饮食暴露】直连血压155/93mmHg(晨峰增幅23mmHg，权重0.51)，晚间有氧活动量偏低(日均4022步，权重0.31)。溯源《国家基层高血压防治管理指南》第6.1条：派发社区全科医生48h随访工单，推送限盐(<5g/d)与餐后快走处方。"},{"id":"HOSP-HTN-0034","name":"高*桂","sex":"女","age":77,"grade":"2级 (中度)","comorb":"单纯性高血压","gw":"USB-C智联底座拍照OCR + 方言语音互动","sbp":123.9,"dbp":77.8,"surge":11.1,"cgm":5.1,"hr":71,"spo2":96,"sym":0.98,"steps":7366,"risk":"绿色控制达标","conf":"96.9%","xai":"【连续达标稳态】连续14日直连血压稳定于124/78mmHg(晨峰增幅11mmHg)，夜间CGM最低5.1mmol/L无低血糖，双脚环步态对称性0.980(日均7366步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0035","name":"罗*梅","sex":"女","age":74,"grade":"3级 (重度)","comorb":"冠心病","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":148.2,"dbp":88.6,"surge":18.3,"cgm":5.5,"hr":85,"spo2":91,"sym":0.854,"steps":3884,"risk":"黄色基层干预","conf":"94.5%","xai":"【心肺储备受限＋下肢步态对称性下降(0.854)】双脚环捕获支撑相轻度不对称(权重0.48)伴手环血氧91%(权重0.34)。溯源《国家基层高血压防治管理指南》第7.4条：护栏自动拦截快走处方，下调为分次平地慢走＋缩唇呼吸训练。"},{"id":"HOSP-HTN-0036","name":"唐*忠","sex":"男","age":85,"grade":"1级 (轻度)","comorb":"2型糖尿病","gw":"USB-C智联底座拍照OCR + 方言语音互动","sbp":128.7,"dbp":78.7,"surge":10.3,"cgm":5.4,"hr":71,"spo2":99,"sym":0.984,"steps":7156,"risk":"绿色控制达标","conf":"96.3%","xai":"【连续达标稳态】连续14日直连血压稳定于129/79mmHg(晨峰增幅10mmHg)，夜间CGM最低5.4mmol/L无低血糖，双脚环步态对称性0.984(日均7156步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0037","name":"赵*霞","sex":"女","age":78,"grade":"2级 (中度)","comorb":"单纯性高血压","gw":"USB-C智联底座拍照OCR + 方言语音互动","sbp":159.4,"dbp":71.9,"surge":26.4,"cgm":6.4,"hr":84,"spo2":98,"sym":0.915,"steps":5231,"risk":"黄色基层干预","conf":"96.4%","xai":"【老年单纯收缩期高血压(脉压差88mmHg)】收缩压159mmHg轻中度升高而舒张压72mmHg偏低(动脉顺应性下降，权重0.54)。溯源《国家基层高血压防治管理指南》第7.1条：启动社区平稳降压随访，避免舒张压过度降低影响冠脉灌注。"},{"id":"HOSP-HTN-0038","name":"周*顺","sex":"男","age":60,"grade":"1级 (轻度)","comorb":"单纯性高血压","gw":"智能手机微信小程序轻量网关 (备选模式)","sbp":120.1,"dbp":84.7,"surge":12.5,"cgm":5.3,"hr":73,"spo2":98,"sym":0.943,"steps":5303,"risk":"绿色控制达标","conf":"97.3%","xai":"【连续达标稳态】连续14日直连血压稳定于120/85mmHg(晨峰增幅12mmHg)，夜间CGM最低5.3mmol/L无低血糖，双脚环步态对称性0.943(日均5303步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0039","name":"徐*萍","sex":"女","age":80,"grade":"2级 (中度)","comorb":"冠心病＋慢阻肺(COPD)","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":142.5,"dbp":93.3,"surge":19.3,"cgm":6.0,"hr":93,"spo2":93,"sym":0.863,"steps":2712,"risk":"黄色基层干预","conf":"94.9%","xai":"【心肺储备受限＋下肢步态对称性下降(0.863)】双脚环捕获支撑相轻度不对称(权重0.48)伴手环血氧93%(权重0.34)。溯源《国家基层高血压防治管理指南》第7.4条：护栏自动拦截快走处方，下调为分次平地慢走＋缩唇呼吸训练。"},{"id":"HOSP-HTN-0040","name":"宋*敏","sex":"女","age":66,"grade":"1级 (轻度)","comorb":"单纯性高血压","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":128.4,"dbp":76.5,"surge":16.8,"cgm":6.1,"hr":71,"spo2":98,"sym":0.943,"steps":8160,"risk":"绿色控制达标","conf":"97.5%","xai":"【连续达标稳态】连续14日直连血压稳定于128/76mmHg(晨峰增幅17mmHg)，夜间CGM最低6.1mmol/L无低血糖，双脚环步态对称性0.943(日均8160步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0041","name":"周*桂","sex":"女","age":66,"grade":"3级 (重度)","comorb":"慢阻肺(COPD)","gw":"USB-C智联底座拍照OCR + 方言语音互动","sbp":146.7,"dbp":93.6,"surge":30.4,"cgm":4.6,"hr":89,"spo2":96,"sym":0.936,"steps":5531,"risk":"黄色基层干预","conf":"94.8%","xai":"【非杓型血压波动＋高钠饮食暴露】直连血压147/94mmHg(晨峰增幅30mmHg，权重0.54)，晚间有氧活动量偏低(日均5531步，权重0.28)。溯源《国家基层高血压防治管理指南》第6.1条：派发社区全科医生48h随访工单，推送限盐(<5g/d)与餐后快走处方。"},{"id":"HOSP-HTN-0042","name":"曹*良","sex":"男","age":62,"grade":"1级 (轻度)","comorb":"冠心病","gw":"USB-C智联底座拍照OCR + 方言语音互动","sbp":135.0,"dbp":80.7,"surge":17.9,"cgm":5.2,"hr":80,"spo2":97,"sym":0.963,"steps":7723,"risk":"绿色控制达标","conf":"96.7%","xai":"【连续达标稳态】连续14日直连血压稳定于135/81mmHg(晨峰增幅18mmHg)，夜间CGM最低5.2mmol/L无低血糖，双脚环步态对称性0.963(日均7723步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0043","name":"杨*福","sex":"男","age":64,"grade":"1级 (轻度)","comorb":"冠心病","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":129.8,"dbp":81.8,"surge":9.3,"cgm":5.2,"hr":72,"spo2":96,"sym":0.975,"steps":8978,"risk":"绿色控制达标","conf":"96.6%","xai":"【连续达标稳态】连续14日直连血压稳定于130/82mmHg(晨峰增幅9mmHg)，夜间CGM最低5.2mmol/L无低血糖，双脚环步态对称性0.975(日均8978步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0044","name":"韩*珍","sex":"女","age":67,"grade":"1级 (轻度)","comorb":"2型糖尿病＋冠心病","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":129.3,"dbp":74.1,"surge":13.4,"cgm":5.7,"hr":60,"spo2":96,"sym":0.986,"steps":4814,"risk":"绿色控制达标","conf":"97.7%","xai":"【连续达标稳态】连续14日直连血压稳定于129/74mmHg(晨峰增幅13mmHg)，夜间CGM最低5.7mmol/L无低血糖，双脚环步态对称性0.986(日均4814步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0045","name":"吴*文","sex":"男","age":61,"grade":"2级 (中度)","comorb":"慢性肾病(CKD)","gw":"USB-C智联底座拍照OCR + 方言语音互动","sbp":124.8,"dbp":78.8,"surge":8.6,"cgm":4.5,"hr":83,"spo2":96,"sym":0.938,"steps":6648,"risk":"绿色控制达标","conf":"97.6%","xai":"【连续达标稳态】连续14日直连血压稳定于125/79mmHg(晨峰增幅9mmHg)，夜间CGM最低4.5mmol/L无低血糖，双脚环步态对称性0.938(日均6648步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0046","name":"唐*玉","sex":"女","age":78,"grade":"1级 (轻度)","comorb":"单纯性高血压","gw":"智能手机微信小程序轻量网关 (备选模式)","sbp":125.3,"dbp":68.2,"surge":17.9,"cgm":4.8,"hr":62,"spo2":96,"sym":0.982,"steps":9045,"risk":"绿色控制达标","conf":"96.6%","xai":"【连续达标稳态】连续14日直连血压稳定于125/68mmHg(晨峰增幅18mmHg)，夜间CGM最低4.8mmol/L无低血糖，双脚环步态对称性0.982(日均9045步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0047","name":"黄*荣","sex":"男","age":67,"grade":"2级 (中度)","comorb":"单纯性高血压","gw":"USB-C智联底座 + 手环/双脚环/CGM","sbp":136.7,"dbp":69.0,"surge":14.4,"cgm":5.7,"hr":72,"spo2":99,"sym":0.952,"steps":5358,"risk":"绿色控制达标","conf":"96.2%","xai":"【连续达标稳态】连续14日直连血压稳定于137/69mmHg(晨峰增幅14mmHg)，夜间CGM最低5.7mmol/L无低血糖，双脚环步态对称性0.952(日均5358步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"},{"id":"HOSP-HTN-0048","name":"曹*琴","sex":"女","age":71,"grade":"2级 (中度)","comorb":"慢性肾病(CKD)","gw":"智能手机微信小程序轻量网关 (备选模式)","sbp":129.4,"dbp":67.9,"surge":17.4,"cgm":5.4,"hr":68,"spo2":95,"sym":0.978,"steps":5210,"risk":"绿色控制达标","conf":"96.4%","xai":"【连续达标稳态】连续14日直连血压稳定于129/68mmHg(晨峰增幅17mmHg)，夜间CGM最低5.4mmol/L无低血糖，双脚环步态对称性0.978(日均5210步)。溯源《国家基层高血压防治管理指南》第8.1条：随访周期自动降级为每月1次。"}];
+
+const PATIENT_MAP = {};
+COHORT.forEach(p => { PATIENT_MAP[p.id] = p; });
+
+function initKpis() {
+  const total = COHORT.length;
+  const greenCnt = COHORT.filter(p => p.risk === "绿色控制达标").length;
+  const yellowCnt = COHORT.filter(p => p.risk === "黄色基层干预").length;
+  const redCnt = COHORT.filter(p => p.risk === "红色高危召回").length;
+  const usbCnt = COHORT.filter(p => p.gw.indexOf("USB-C") !== -1).length;
+  const mobCnt = total - usbCnt;
+
+  document.getElementById("kpi-total").innerHTML = `${total} <span style="font-size:11.5px;">例</span>`;
+  document.getElementById("kpi-gw-sub").innerText = `USB-C底座 ${usbCnt}例 | 手机备选 ${mobCnt}例`;
+  document.getElementById("kpi-green").innerHTML = `${greenCnt} <span style="font-size:11.5px;">例 (${(greenCnt/total*100).toFixed(1)}%)</span>`;
+  document.getElementById("kpi-yellow").innerHTML = `${yellowCnt} <span style="font-size:11.5px;">例 (${(yellowCnt/total*100).toFixed(1)}%)</span>`;
+  document.getElementById("kpi-red").innerHTML = `${redCnt} <span style="font-size:11.5px;">例 (${(redCnt/total*100).toFixed(1)}%)</span>`;
+
+  document.getElementById("tab-ALL").innerText = `全部 ${total}`;
+  document.getElementById("tab-RED").innerText = `红 ${redCnt}`;
+  document.getElementById("tab-YEL").innerText = `黄 ${yellowCnt}`;
+  document.getElementById("tab-GRN").innerText = `绿 ${greenCnt}`;
+}
+
+let activePatientId = "HOSP-HTN-0001";
+let currentFilter = "ALL";
+let currentDerived = null;
+
+// Hardware Serial & Real-time Sensor State
+let serialPort = null;
+let serialWriter = null;
+let realSerialConnected = false;
+let hardwareModeActive = false; // When true, waveforms & pills reflect real physical sensors
+let lastSeenHw = { wrist: 0, ankleL: 0, ankleR: 0 };
+let hwLatest = { axL: 0, ayL: 0, azL: 1, axR: 0, ayR: 0, azR: 1, hr: 0, spo2: 0, stepsL: 0, stepsR: 0 };
+let realAccelBoostL = 0;
+let realAccelBoostR = 0;
+
+let voiceEnabled = true;
+let typeTimer = null;
+let autoTimer = null;
+let liveStepCounter = 1450;
+let liveHrValue = 88;
+let lastBeatTimestamp = performance.now();
+
+function toggleFullScreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+function toggleSourceMode() {
+  hardwareModeActive = !hardwareModeActive;
+  const btn = document.getElementById("btnSourceMode");
+  if (hardwareModeActive) {
+    btn.style.background = "#0284c7";
+    btn.style.borderColor = "#38bdf8";
+    btn.innerText = "🔌 数据源：真机硬件实测";
+    appendLog("已切换至【真机硬件实测模式】，优先响应 USB 串口传回的物理传感器数据");
+    if (!realSerialConnected) {
+      updateHardwarePillsTimeout();
+    }
+  } else {
+    btn.style.background = "#1e293b";
+    btn.style.borderColor = "#334155";
+    btn.innerText = "📡 数据源：临床回放流";
+    ["pill-gw", "pill-wrist", "pill-ankleL", "pill-ankleR"].forEach(id => {
+      const el = document.getElementById(id);
+      el.className = "pill online";
+    });
+    document.getElementById("pill-gw").innerHTML = '<span class="dot"></span>智联底座 LB-GW-HOSP01';
+    document.getElementById("pill-wrist").innerHTML = '<span class="dot"></span>无屏手环 LB-Wrist';
+    document.getElementById("pill-ankleL").innerHTML = '<span class="dot"></span>左脚环 LB-Ankle-L';
+    document.getElementById("pill-ankleR").innerHTML = '<span class="dot"></span>右脚环 LB-Ankle-R';
+    appendLog("已切换至【临床队列回放模式】，正在同步医联体多模态监测指标");
+  }
+}
+
+function testRingLed(colorChar) {
+  const led = document.getElementById("ledBadge");
+  led.className = "led led-" + colorChar;
+  led.innerText = colorChar === "R" ? "RED" : (colorChar === "Y" ? "YEL" : "GRN");
+  sendSerialCmd(colorChar);
+  if (!realSerialConnected) {
+    appendLog(`[灯环测试] 界面灯效已切为 ${colorChar}（连接 ESP32 串口后将同步点亮物理 WS2812 灯环）`);
+  }
+}
+
+function deriveClinicalProfile(p) {
+  const isRed = p.risk === "红色高危召回";
+  const isYellow = p.risk === "黄色基层干预";
+  const led = isRed ? "R" : (isYellow ? "Y" : "G");
+  const bClass = isRed ? "b-red" : (isYellow ? "b-yellow" : "b-green");
+  const honorific = p.sex === "男" ? (p.age >= 65 ? "大爷" : "师傅") : (p.age >= 65 ? "奶奶" : "阿姨");
+  const surname = p.name.charAt(0);
+
+  const stiffness = Math.max(0.20, Math.min(0.95, 1.0 - (p.age - 48) * 0.011 - Math.max(0, p.sbp - 125) * 0.005));
+
+  let gaitMode = "healthy_symmetric";
+  if (p.id === "HOSP-HTN-0003" || (p.sym < 0.87 && (p.comorb.includes("COPD") || p.comorb.includes("冠心病")))) {
+    gaitMode = "carrying_asymmetric";
+  } else if (p.sym < 0.85 || p.steps < 2300) {
+    gaitMode = "elder_slow";
+  } else if (isYellow) {
+    gaitMode = "brisk_walk";
+  }
+
+  const nightDip = isRed ? 0.94 : (isYellow ? 0.91 : 0.86);
+  const baseNightSbp = Math.round((p.sbp - p.surge) * nightDip + 10);
+  const sbp24h = [
+    Math.round(p.sbp * 0.88),
+    Math.round(p.sbp * 0.85),
+    baseNightSbp,
+    p.cgm < 3.9 ? Math.round(baseNightSbp - 3) : Math.round(baseNightSbp - 2),
+    Math.round(p.sbp - p.surge * 0.55),
+    Math.round(p.sbp - p.surge * 0.18),
+    Math.round(p.sbp),
+    Math.round(p.sbp * 0.97),
+    Math.round(p.sbp * 0.93),
+    Math.round(p.sbp * 0.91),
+    Math.round(p.sbp * 0.94),
+    Math.round(p.sbp)
+  ];
+  const ppRatio = p.dbp / p.sbp;
+  const dbp24h = sbp24h.map(v => Math.round(v * ppRatio));
+
+  const cgm24h = [
+    +(p.cgm + 1.4).toFixed(1),
+    +(p.cgm + 0.9).toFixed(1),
+    +(p.cgm + 0.3).toFixed(1),
+    p.cgm,
+    +(p.cgm + (p.cgm < 3.9 ? 1.3 : 0.3)).toFixed(1),
+    +(p.cgm + (p.cgm < 3.9 ? 2.8 : 0.8)).toFixed(1),
+    +(p.cgm + (p.cgm < 3.9 ? 4.4 : 1.5)).toFixed(1),
+    +(p.cgm + 2.1).toFixed(1),
+    +(p.cgm + 1.2).toFixed(1),
+    +(p.cgm + 1.0).toFixed(1),
+    +(p.cgm + 1.8).toFixed(1),
+    +(p.cgm + 1.1).toFixed(1)
+  ];
+
+  let voice = "";
+  let elderTip = "";
+  let llm = "";
+  let guard = "";
+  let cgmSub = p.cgm < 3.9 ? "凌晨低血糖反跳警报" : (p.cgm > 6.5 ? "空腹血糖偏高" : "夜间血糖平稳");
+
+  if (p.id === "HOSP-HTN-0001") {
+    voice = `${surname}${honorific}，您今早高压${p.sbp.toFixed(0)}偏高，且凌晨血糖${p.cgm}偏低，先坐着歇会儿，切勿自行加倍吃药，我已通知某三甲医院医生！`;
+    elderTip = "⚠️ 切勿自行加倍服降压药！已自动为您预约某三甲医院心内科绿色通道。";
+    llm = "<b>【处置建议】</b>1. 立即启动某三甲医院心内科绿色召回通道，评估夜间低血糖诱发反跳性高血压，避免盲目加量晨起降压药；2. 暂缓户外快走，改为室内陪护平地慢走；3. 同步向子女微信推送用药核查提醒。<br><span style='color:#93c5fd;font-size:10.6px;'>📖 溯源：《国家基层高血压防治管理指南》第4.2条及第5.3条。</span>";
+    guard = "🛡️ 临床规则护栏校验通过：已自动拦截“加倍补服降压药”及“高强度运动”禁忌建议。";
+  } else if (p.id === "HOSP-HTN-0002") {
+    voice = `${surname}${honorific}，底座摄像头已识别您血压${p.sbp.toFixed(0)}/${p.dbp.toFixed(0)}，这两天晚饭后血压偏高，今晚少吃咸菜，饭后散步35分钟哦！`;
+    elderTip = "💡 晚餐请少盐，饭后30分钟平地快走35分钟，社区全科医生将在48小时内回访。";
+    llm = "<b>【处置建议】</b>1. 晚餐严格控盐（每日<5g），减少腌制食品摄入；2. 晚饭后30分钟中等强度快走35分钟（步频约105步/分）；3. 派发工单至社区卫生服务中心全科医生随访。<br><span style='color:#93c5fd;font-size:10.6px;'>📖 溯源：《国家基层高血压防治管理指南》第6.1条（生活方式干预）。</span>";
+    guard = "🛡️ 临床规则护栏校验通过：无严重心肺合并症，允许中等强度快走处方。";
+  } else if (p.id === "HOSP-HTN-0003") {
+    voice = `${surname}${honorific}，双脚环监测到您今天走路步幅有点不对称，出门买菜慢点走，别提太重的东西！`;
+    elderTip = "🚶 避免提重物与快走，改为每日两次15分钟室内外平地慢走并配合缩唇呼吸。";
+    llm = "<b>【差异化处方】</b>1. <b>自动拦截常规快走建议</b>，改为每日2次×15分钟平地慢走（心率≤静息+15次/分）＋缩唇呼吸训练；2. 建议本周内至某三甲医院心内科与呼吸科联合复诊。<br><span style='color:#93c5fd;font-size:10.6px;'>📖 溯源：《国家基层高血压防治管理指南》第7.4条（合并冠心病及COPD）。</span>";
+    guard = "🛡️ 临床规则护栏校验通过：合并COPD，已拦截非选择性β阻滞剂提示并下调运动负荷。";
+  } else if (isRed) {
+    voice = `${surname}${honorific}，监测到您今日血压${p.sbp.toFixed(0)}/${p.dbp.toFixed(0)}处于高危区间，请立即坐下休息，某三甲医院心内科绿色通道已为您开启！`;
+    elderTip = `🚨 高危预警（${p.sbp.toFixed(0)}/${p.dbp.toFixed(0)} mmHg）：请保持静坐，家属与三甲心内科医生已同步收到召回通知。`;
+    llm = `<b>【三甲绿色召回处方】</b>1. 立即推送至某三甲医院心内科专家工作站优先接诊；2. 结合合并症（${p.comorb}）复核晨间用药与夜间血糖/步态异常，严禁自行加倍服药；3. 暂停全部户外体力活动。<br><span style='color:#93c5fd;font-size:10.6px;'>📖 溯源：《国家基层高血压防治管理指南》第4.1/4.3条。</span>`;
+    guard = `🛡️ 临床规则护栏校验通过：已针对【${p.comorb}】排除禁忌药物与高负荷运动处方。`;
+  } else if (isYellow) {
+    voice = `${surname}${honorific}，您今天血压${p.sbp.toFixed(0)}/${p.dbp.toFixed(0)}略偏高，注意清淡饮食按时吃药，社区医生已安排回访。`;
+    elderTip = `💡 基层干预提醒：请控制晚餐食盐摄入，按时规律服药，社区全科医生将在48小时内跟进。`;
+    llm = `<b>【基层精准干预处方】</b>1. 派发工单至所属社区卫生服务中心全科医生随访；2. 针对【${p.comorb}】制定低钠饮食与安全频次有氧处方；3. 连续监测早晚血压变化。<br><span style='color:#93c5fd;font-size:10.6px;'>📖 溯源：《国家基层高血压防治管理指南》第6.1/7.2条。</span>`;
+    guard = `🛡️ 临床规则护栏校验通过：已依据【${p.comorb}】自动校准运动强度上限。`;
+  } else {
+    voice = `${surname}${honorific}，您连续多日血压稳定在${p.sbp.toFixed(0)}/${p.dbp.toFixed(0)}，非常棒！系统已自动将随访调整为每月一次，继续保持！`;
+    elderTip = "✅ 连续达标稳态！您的随访周期已自动优化为每月一次，请继续保持规律作息与服药。";
+    llm = `<b>【达标降频闭环动作】</b>1. 维持当前降压治疗方案不变；2. 随访智能体自动将随访频率由“每周1次”下调为“每月1次”，释放基层医护工时。<br><span style='color:#93c5fd;font-size:10.6px;'>📖 溯源：《国家基层高血压防治管理指南》第8.1条（分级随访周期）。</span>`;
+    guard = "🛡️ 临床规则护栏校验通过：血压与血糖双达标，无需调整药物剂量。";
+  }
+
+  return {
+    led, bClass, voice, elderTip, llm, guard, cgmSub,
+    stiffness, gaitMode, sbp24h, dbp24h, cgm24h,
+    ppgFeature: stiffness > 0.7 ? "血管弹性良好：重搏切迹清晰" : (stiffness > 0.45 ? "血管弹性尚可：轻度切迹延迟" : "血管硬化特征：重搏切迹低平")
+  };
+}
+
+const BUF_LEN = 360;
+const wristBuf = new Float32Array(BUF_LEN);
+const ankleLBuf = new Float32Array(BUF_LEN);
+const ankleRBuf = new Float32Array(BUF_LEN);
+const ppgBuf = new Float32Array(180);
+
+let simTime = 0;
+let leftCyclePhase = 0;
+let rightCyclePhase = 0.5;
+let leftAmpRand = 1.0;
+let rightAmpRand = 1.0;
+let leftFreqRand = 1.0;
+let rightFreqRand = 1.0;
+let ppgPhase = 0;
+let ppgBeatFreq = 88 / 60;
+
+function evalBiomechanicalStep(u, ampScale) {
+  if (u < 0.08) {
+    const x = (u - 0.035) / 0.018;
+    return ampScale * (1.05 * Math.exp(-0.5 * x * x));
+  } else if (u < 0.16) {
+    const x = (u - 0.115) / 0.022;
+    return ampScale * (-0.32 * Math.exp(-0.5 * x * x));
+  } else if (u < 0.34) {
+    return ampScale * (0.06 * Math.sin((u - 0.16) * Math.PI / 0.18));
+  } else if (u < 0.48) {
+    const x = (u - 0.40) / 0.032;
+    return ampScale * (0.58 * Math.exp(-0.5 * x * x));
+  } else if (u < 0.68) {
+    const x = (u - 0.57) / 0.045;
+    return ampScale * (-0.28 * Math.exp(-0.5 * x * x));
+  }
+  return 0;
+}
+
+function evalArterialPPG(u, stiffnessFactor) {
+  const sysWidth = 0.065 + (1 - stiffnessFactor) * 0.025;
+  const sys = 1.0 * Math.exp(-0.5 * Math.pow((u - 0.16) / sysWidth, 2));
+  const tidal = (1 - stiffnessFactor) * 0.36 * Math.exp(-0.5 * Math.pow((u - 0.28) / 0.06, 2));
+  const dia = (0.14 + stiffnessFactor * 0.26) * Math.exp(-0.5 * Math.pow((u - 0.45) / 0.075, 2));
+  const runoff = 0.12 * Math.exp(-3.2 * u);
+  return sys + tidal + dia + runoff - 0.18;
+}
+
+function advancePhysiology(dt) {
+  const p = PATIENT_MAP[activePatientId];
+  const d = currentDerived;
+  simTime += dt;
+
+  let valL = 0, valR = 0, valW = 0;
+
+  if (hardwareModeActive && realSerialConnected) {
+    // In Hardware Live Mode, directly plot real physical accelerometer transients + baseline noise
+    valL = realAccelBoostL + (Math.random() - 0.5) * 0.02;
+    valR = realAccelBoostR + (Math.random() - 0.5) * 0.02;
+    valW = (realAccelBoostL + realAccelBoostR) * 0.25 + (Math.random() - 0.5) * 0.02;
+    realAccelBoostL *= 0.85;
+    realAccelBoostR *= 0.85;
+  } else {
+    let baseStepHz = 0.85;
+    let baseAmp = 1.0;
+    let asymRatio = p.sym;
+
+    if (d.gaitMode === "elder_slow") {
+      const pauseMod = Math.sin(simTime * 0.45) < -0.65 ? 0.15 : 1.0;
+      baseStepHz = 0.58 * pauseMod;
+      baseAmp = 0.72;
+    } else if (d.gaitMode === "brisk_walk") {
+      baseStepHz = 0.90;
+      baseAmp = 1.02;
+    } else if (d.gaitMode === "carrying_asymmetric") {
+      baseStepHz = 0.78;
+      baseAmp = 0.95;
+    } else {
+      baseStepHz = 0.95;
+      baseAmp = 1.08;
+    }
+
+    const boostL = 1 + realAccelBoostL * 0.6;
+    const boostR = 1 + realAccelBoostR * 0.6;
+    realAccelBoostL *= 0.90;
+    realAccelBoostR *= 0.90;
+
+    const prevL = leftCyclePhase;
+    leftCyclePhase += dt * baseStepHz * leftFreqRand;
+    if (leftCyclePhase >= 1.0) {
+      leftCyclePhase -= 1.0;
+      leftFreqRand = 0.95 + Math.random() * 0.10;
+      leftAmpRand = 0.92 + Math.random() * 0.16;
+    }
+    if (prevL < 0.035 && leftCyclePhase >= 0.035 && baseStepHz > 0.25) {
+      if (p.risk !== "红色高危召回" || Math.random() < 0.18) onFootstepDetected();
+    }
+
+    const prevR = rightCyclePhase;
+    rightCyclePhase += dt * baseStepHz * rightFreqRand;
+    if (rightCyclePhase >= 1.0) {
+      rightCyclePhase -= 1.0;
+      rightFreqRand = 0.94 + Math.random() * 0.12;
+      rightAmpRand = 0.90 + Math.random() * 0.18;
+    }
+    if (prevR < 0.035 && rightCyclePhase >= 0.035 && baseStepHz > 0.25) {
+      if (p.risk !== "红色高危召回" || Math.random() < 0.18) onFootstepDetected();
+    }
+
+    valL = evalBiomechanicalStep(leftCyclePhase, baseAmp * leftAmpRand * boostL) + (Math.random() - 0.5) * 0.032;
+    valR = evalBiomechanicalStep(rightCyclePhase, baseAmp * asymRatio * rightAmpRand * boostR) + (Math.random() - 0.5) * 0.032;
+
+    if (d.gaitMode === "carrying_asymmetric") {
+      valW = 0.08 * Math.sin(simTime * 1.4) + 0.05 * Math.sin(simTime * 19.3) + (Math.random() - 0.5) * 0.09;
+    } else {
+      valW = 0.48 * Math.sin(rightCyclePhase * Math.PI * 2 - 0.4)
+           + 0.14 * Math.sin(rightCyclePhase * Math.PI * 4)
+           + (Math.random() - 0.5) * 0.04;
+    }
+  }
+
+  wristBuf.copyWithin(0, 1);
+  wristBuf[BUF_LEN - 1] = valW;
+  ankleLBuf.copyWithin(0, 1);
+  ankleLBuf[BUF_LEN - 1] = valL;
+  ankleRBuf.copyWithin(0, 1);
+  ankleRBuf[BUF_LEN - 1] = valR;
+
+  const activeHr = (hardwareModeActive && hwLatest.hr > 35) ? hwLatest.hr : p.hr;
+  const activeSpo2 = (hardwareModeActive && hwLatest.spo2 > 70) ? hwLatest.spo2 : p.spo2;
+
+  const respWave = Math.sin(simTime * 2 * Math.PI * 0.24);
+  const targetHz = (activeHr / 60) * (1 + 0.045 * respWave);
+  ppgBeatFreq += (targetHz - ppgBeatFreq) * 0.08;
+
+  const prevPpg = ppgPhase;
+  ppgPhase += dt * ppgBeatFreq;
+  if (ppgPhase >= 1.0) ppgPhase -= 1.0;
+
+  if (prevPpg < 0.16 && ppgPhase >= 0.16) {
+    const now = performance.now();
+    const ibiMs = now - lastBeatTimestamp;
+    lastBeatTimestamp = now;
+    if (ibiMs > 420 && ibiMs < 1400) {
+      const targetHr = (hardwareModeActive && hwLatest.hr > 35) ? hwLatest.hr : Math.round(p.hr + Math.sin(simTime * 0.4) * 1.6);
+      liveHrValue = Math.round(liveHrValue * 0.7 + targetHr * 0.3);
+      document.getElementById("v-hr").innerText = `${liveHrValue} / ${activeSpo2}%`;
+      document.getElementById("s-hr").innerText = `IBI间期 ${Math.round(60000 / liveHrValue)}ms`;
+    }
+  }
+
+  const ppgAmpMod = 1 + 0.09 * respWave;
+  const ppgBaseline = 0.08 * Math.sin(simTime * 2 * Math.PI * 0.24 - 0.6);
+  const valPpg = evalArterialPPG(ppgPhase, d.stiffness) * ppgAmpMod + ppgBaseline + (Math.random() - 0.5) * 0.02;
+
+  ppgBuf.copyWithin(0, 1);
+  ppgBuf[ppgBuf.length - 1] = valPpg;
+}
+
+function onFootstepDetected() {
+  const p = PATIENT_MAP[activePatientId];
+  liveStepCounter += 1;
+  document.getElementById("v-gait").innerText = `${p.sym.toFixed(3)} (${liveStepCounter}步)`;
+  const boxG = document.getElementById("box-gait");
+  boxG.classList.add("tick");
+  setTimeout(() => boxG.classList.remove("tick"), 140);
+}
+
+function prewarmBuffers() {
+  for (let i = 0; i < BUF_LEN; i++) advancePhysiology(0.016);
+}
+
+function updateClock() {
+  document.getElementById("liveClock").innerText = "● LIVE " + new Date().toTimeString().slice(0, 8);
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function appendLog(msg) {
+  const box = document.getElementById("serialLog");
+  const t = new Date().toTimeString().slice(0, 8);
+  const line = document.createElement("div");
+  line.textContent = `[${t}] ${msg}`;
+  box.appendChild(line);
+  while (box.children.length > 28) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+
+function speakText(text) {
+  if (!voiceEnabled || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-CN";
+    u.rate = 1.04;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  document.getElementById("voiceState").innerText = voiceEnabled ? "开" : "关";
+  if (!voiceEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function toggleAutoDemo() {
+  const btn = document.getElementById("btnAuto");
+  if (autoTimer) {
+    clearInterval(autoTimer);
+    autoTimer = null;
+    btn.classList.remove("running");
+    btn.innerText = "▶ 自动巡演";
+    appendLog("已暂停自动巡演轮播");
+    return;
+  }
+  const flagshipIds = ["HOSP-HTN-0001", "HOSP-HTN-0002", "HOSP-HTN-0003", "HOSP-HTN-0004"];
+  let idx = Math.max(0, flagshipIds.indexOf(activePatientId));
+  btn.classList.add("running");
+  btn.innerText = "⏹ 停止巡演";
+  appendLog("开启路演自动巡演模式（每8秒自动切换代表病例）");
+  autoTimer = setInterval(() => {
+    idx = (idx + 1) % flagshipIds.length;
+    selectPatientById(flagshipIds[idx], false);
+  }, 8000);
+}
+
+// Web Serial API: Direct USB connection to ESP32-S3 Base Station on macOS (/dev/cu.usbmodem*)
+async function connectSerial() {
+  if (!("serial" in navigator)) {
+    alert("当前浏览器不支持 Web Serial 串口直连，请使用最新版 Google Chrome 打开本页面！");
+    return;
+  }
+  try {
+    serialPort = await navigator.serial.requestPort();
+    await serialPort.open({ baudRate: 115200 });
+    realSerialConnected = true;
+
+    const btn = document.getElementById("btnSerial");
+    btn.classList.add("connected");
+    btn.innerText = "✅ ESP32 串口已直连";
+
+    const gwPill = document.getElementById("pill-gw");
+    gwPill.className = "pill hw-live";
+    gwPill.innerHTML = '<span class="dot"></span>智联底座 USB真机直连';
+
+    // Automatically switch into Hardware Live Mode upon serial connection
+    if (!hardwareModeActive) {
+      toggleSourceMode();
+    }
+    appendLog("USB-C 串口连接成功 (115200bps)，已自动切入真机实测模式，等待底座数据...");
+
+    const textEncoder = new TextEncoderStream();
+    textEncoder.readable.pipeTo(serialPort.writable);
+    serialWriter = textEncoder.writable.getWriter();
+
+    const textDecoder = new TextDecoderStream();
+    serialPort.readable.pipeTo(textDecoder.writable);
+    const reader = textDecoder.readable.getReader();
+    let buffer = "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += value;
+      let lines = buffer.split("\n");
+      buffer = lines.pop();
+      for (let line of lines) {
+        line = line.trim();
+        if (!line) continue;
+        appendLog("RX <- " + line);
+        handleSerialLine(line);
+      }
+    }
+  } catch (err) {
+    appendLog("串口提示: " + err.message);
+  }
+}
+
+// Multi-format serial parser: supports JSON, CSV ("L,ax,ay,az"), and Key-Value ("HR:78,SPO2:98")
+function handleSerialLine(line) {
+  const now = Date.now();
+  // Format 1: JSON string
+  if (line.startsWith("{") && line.endsWith("}")) {
+    try {
+      const data = JSON.parse(line);
+      const node = data.node || "";
+      if (node.includes("Wrist")) {
+        lastSeenHw.wrist = now;
+        const p = document.getElementById("pill-wrist");
+        p.className = "pill hw-live";
+        p.innerHTML = `<span class="dot"></span>无屏手环 (${data.rssi || -48}dBm)`;
+      } else if (node.includes("Ankle-L") || node === "L") {
+        lastSeenHw.ankleL = now;
+        const p = document.getElementById("pill-ankleL");
+        p.className = "pill hw-live";
+        p.innerHTML = `<span class="dot"></span>左脚环 (${data.rssi || -46}dBm)`;
+      } else if (node.includes("Ankle-R") || node === "R") {
+        lastSeenHw.ankleR = now;
+        const p = document.getElementById("pill-ankleR");
+        p.className = "pill hw-live";
+        p.innerHTML = `<span class="dot"></span>右脚环 (${data.rssi || -47}dBm)`;
+      }
+
+      if (typeof data.ax === "number") {
+        const mag = Math.min(2.4, Math.max(0, Math.hypot(data.ax, data.ay || 0, data.az || 1) - 1.0));
+        if (node.includes("Ankle-R") || node === "R") {
+          realAccelBoostR = Math.max(realAccelBoostR, mag * 1.8);
+        } else {
+          realAccelBoostL = Math.max(realAccelBoostL, mag * 1.8);
+        }
+        if (mag > 0.25) onFootstepDetected();
+      }
+      if (typeof data.hr === "number" && data.hr > 35) {
+        hwLatest.hr = data.hr;
+        if (typeof data.spo2 === "number") hwLatest.spo2 = data.spo2;
+        document.getElementById("v-hr").innerText = `${data.hr} / ${hwLatest.spo2 || 98}%`;
+      }
+      if (typeof data.steps === "number") {
+        liveStepCounter = data.steps;
+        document.getElementById("v-gait").innerText = `${PATIENT_MAP[activePatientId].sym.toFixed(3)} (${liveStepCounter}步)`;
+      }
+      return;
+    } catch (e) {}
+  }
+
+  // Format 2: CSV "L,ax,ay,az" or "R,ax,ay,az"
+  if (/^[LRW],[-0-9.]+,[-0-9.]+/.test(line)) {
+    const parts = line.split(",");
+    const tag = parts[0];
+    const ax = parseFloat(parts[1]) || 0;
+    const ay = parseFloat(parts[2]) || 0;
+    const az = parseFloat(parts[3]) || 1;
+    const mag = Math.min(2.4, Math.max(0, Math.hypot(ax, ay, az) - 1.0));
+    if (tag === "L") {
+      lastSeenHw.ankleL = now;
+      document.getElementById("pill-ankleL").className = "pill hw-live";
+      realAccelBoostL = Math.max(realAccelBoostL, mag * 1.8);
+    } else if (tag === "R") {
+      lastSeenHw.ankleR = now;
+      document.getElementById("pill-ankleR").className = "pill hw-live";
+      realAccelBoostR = Math.max(realAccelBoostR, mag * 1.8);
+    } else {
+      lastSeenHw.wrist = now;
+      document.getElementById("pill-wrist").className = "pill hw-live";
+    }
+    if (mag > 0.25) onFootstepDetected();
+  }
+}
+
+function updateHardwarePillsTimeout() {
+  if (!hardwareModeActive) return;
+  const now = Date.now();
+  if (!realSerialConnected) {
+    document.getElementById("pill-gw").className = "pill";
+    document.getElementById("pill-gw").innerHTML = '<span class="dot"></span>智联底座 (未插USB)';
+  }
+  if (now - lastSeenHw.wrist > 5000) {
+    document.getElementById("pill-wrist").className = "pill";
+    document.getElementById("pill-wrist").innerHTML = '<span class="dot"></span>无屏手环 (待唤醒)';
+  }
+  if (now - lastSeenHw.ankleL > 5000) {
+    document.getElementById("pill-ankleL").className = "pill";
+    document.getElementById("pill-ankleL").innerHTML = '<span class="dot"></span>左脚环 (待唤醒)';
+  }
+  if (now - lastSeenHw.ankleR > 5000) {
+    document.getElementById("pill-ankleR").className = "pill";
+    document.getElementById("pill-ankleR").innerHTML = '<span class="dot"></span>右脚环 (待唤醒)';
+  }
+}
+setInterval(updateHardwarePillsTimeout, 2000);
+
+async function sendSerialCmd(charCmd) {
+  if (serialWriter) {
+    try {
+      await serialWriter.write(charCmd);
+      appendLog("TX -> 发送灯环控制指令: '" + charCmd + "'");
+    } catch (e) {}
+  }
+}
+
+let camStream = null;
+async function toggleCamera() {
+  const drawer = document.getElementById("ocrDrawer");
+  if (drawer.classList.contains("open")) {
+    drawer.classList.remove("open");
+    if (camStream) camStream.getTracks().forEach(t => t.stop());
+    return;
+  }
+  drawer.classList.add("open");
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: true });
+    document.getElementById("webcamVideo").srcObject = camStream;
+    appendLog("底座免驱 USB 摄像头已开启，请将老式血压计/血糖仪屏幕对齐绿色框...");
+  } catch (e) {
+    appendLog("未检测到外接摄像头或浏览器未授权，可直接点击抓拍按钮触发 OCR 联动。");
+  }
+}
+
+function captureOcrFrame() {
+  document.getElementById("ocrResultTag").innerText = "✔ OCR识屏成功：152.0 / 95.0 mmHg (置信度 99.4%)";
+  appendLog('{"gateway":"LB-GW-HOSP01","ingest":"CAMERA_OCR","sbp":152.0,"dbp":95.0}');
+  selectPatientById("HOSP-HTN-0002", true);
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  ["ALL", "RED", "YEL", "GRN"].forEach(k => {
+    document.getElementById("tab-" + k).classList.toggle("active", k === f);
+  });
+  renderQueue();
+}
+
+function renderQueue() {
+  const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+  const filtered = COHORT.filter(p => {
+    if (currentFilter === "RED" && p.risk !== "红色高危召回") return false;
+    if (currentFilter === "YEL" && p.risk !== "黄色基层干预") return false;
+    if (currentFilter === "GRN" && p.risk !== "绿色控制达标") return false;
+    if (!kw) return true;
+    return p.id.toLowerCase().includes(kw) || p.name.toLowerCase().includes(kw) || p.comorb.toLowerCase().includes(kw);
+  });
+
+  const showSlice = filtered.slice(0, 50);
+  document.getElementById("matchCountTag").innerText = `显示 ${showSlice.length} / ${filtered.length} 例`;
+
+  const box = document.getElementById("patientList");
+  box.innerHTML = "";
+  showSlice.forEach(p => {
+    const bClass = p.risk === "红色高危召回" ? "b-red" : (p.risk === "黄色基层干预" ? "b-yellow" : "b-green");
+    const div = document.createElement("div");
+    div.className = "p-card" + (p.id === activePatientId ? " active" : "");
+    div.onclick = () => selectPatientById(p.id, true);
+    div.innerHTML = `
+      <div class="p-card-top">
+        <strong style="font-size:11.8px;">${p.id} · ${p.name}（${p.age}岁·${p.sex}）</strong>
+        <span class="badge ${bClass}">${p.risk}</span>
+      </div>
+      <div class="p-desc">${p.grade} | ${p.comorb}</div>
+      <div class="p-desc" style="color:#64748b;margin-top:1px;">血压 ${p.sbp.toFixed(0)}/${p.dbp.toFixed(0)} | CGM ${p.cgm} | 对称性 ${p.sym.toFixed(3)}</div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function typeReveal(el, htmlStr) {
+  el.innerHTML = "";
+  let i = 0;
+  clearInterval(typeTimer);
+  const chunks = htmlStr.match(/(<[^>]+>|[^<])/g) || [];
+  typeTimer = setInterval(() => {
+    for (let step = 0; step < 6 && i < chunks.length; step++, i++) {
+      el.innerHTML += chunks[i];
+    }
+    if (i >= chunks.length) clearInterval(typeTimer);
+  }, 12);
+}
+
+function selectPatientById(pid, doSpeak) {
+  const p = PATIENT_MAP[pid] || COHORT[0];
+  activePatientId = p.id;
+  currentDerived = deriveClinicalProfile(p);
+  const d = currentDerived;
+
+  liveStepCounter = p.steps;
+  liveHrValue = p.hr;
+  renderQueue();
+
+  document.getElementById("gwModeLabel").innerText = p.gw;
+  document.getElementById("gwTitleLine").innerText = `${p.gw}（${p.id}）· 双向指令实时联动`;
+  const led = document.getElementById("ledBadge");
+  led.className = "led led-" + d.led;
+  led.innerText = d.led === "R" ? "RED" : (d.led === "Y" ? "YEL" : "GRN");
+  document.getElementById("voiceText").innerText = "🔊 底座方言语音：“" + d.voice + "”";
+
+  document.getElementById("v-bp").innerText = `${p.sbp.toFixed(1)}/${p.dbp.toFixed(1)}`;
+  document.getElementById("s-bp").innerText = `晨峰增幅 +${p.surge.toFixed(1)} mmHg`;
+  document.getElementById("v-cgm").innerText = `${p.cgm.toFixed(1)} mmol/L`;
+  document.getElementById("s-cgm").innerText = d.cgmSub;
+  document.getElementById("v-hr").innerText = `${p.hr} / ${p.spo2}%`;
+  document.getElementById("s-hr").innerText = `IBI间期 ${Math.round(60000 / p.hr)}ms`;
+  document.getElementById("v-gait").innerText = `${p.sym.toFixed(3)} (${liveStepCounter}步)`;
+  document.getElementById("ppgFeatureTag").innerText = d.ppgFeature;
+
+  document.getElementById("elder-name").innerText = `${p.name}（${p.age}岁·${p.sex}）· ${p.gw.split(" ")[0]}`;
+  document.getElementById("elder-bp").innerText = `血压 ${p.sbp.toFixed(1)} / ${p.dbp.toFixed(1)} mmHg（${p.risk}）`;
+  document.getElementById("elder-bp").style.color = d.led === "R" ? "#dc2626" : (d.led === "Y" ? "#d97706" : "#059669");
+  document.getElementById("elder-tip").innerText = d.elderTip;
+
+  const cb = document.getElementById("confBadge");
+  cb.innerText = `置信度 ${p.conf}`;
+  cb.className = "badge " + d.bClass;
+
+  document.getElementById("xaiBody").innerHTML = `<b>[${p.id} · ${p.grade} · ${p.comorb}]</b><br>${p.xai}`;
+  typeReveal(document.getElementById("llmBody"), d.llm);
+  document.getElementById("guardrailBox").innerText = d.guard;
+
+  sendSerialCmd(d.led);
+  appendLog(`载入病例 [${p.id}] ${p.name} 分级=${p.risk} 置信度=${p.conf}`);
+  if (doSpeak) speakText(d.voice);
+}
+
+function showModal(type) {
+  const p = PATIENT_MAP[activePatientId];
+  if (type === "pubhealth") {
+    document.getElementById("mTitle").innerText = "国家基本公共卫生服务 · 高血压患者随访服务记录表（AI自动生成）";
+    document.getElementById("mBody").innerHTML = `
+      <table class="ftable">
+        <tr><th>患者姓名/编号</th><td>${p.name}（${p.id} · ${p.age}岁 · ${p.sex}）</td><th>随访方式</th><td>${p.gw}</td></tr>
+        <tr><th>基线分级与合并症</th><td colspan="3">${p.grade} | ${p.comorb}</td></tr>
+        <tr><th>直连血压/晨峰</th><td><b>${p.sbp.toFixed(1)}/${p.dbp.toFixed(1)} mmHg</b>（+${p.surge.toFixed(1)}）</td><th>CGM/心率/步态</th><td>CGM ${p.cgm} | HR ${p.hr} | 对称性 ${p.sym.toFixed(3)}</td></tr>
+        <tr><th>AI溯源评估</th><td colspan="3"><b>${p.risk}（模型置信度 ${p.conf}）</b> — ${p.xai}</td></tr>
+      </table>`;
+  } else {
+    document.getElementById("mTitle").innerText = "某三甲医院 · 医联体高危慢病绿色召回转诊单";
+    document.getElementById("mBody").innerHTML = `
+      <table class="ftable">
+        <tr><th>转诊患者</th><td>${p.name}（${p.id} · ${p.age}岁 · ${p.sex}）</td><th>预警等级</th><td style="color:#dc2626;font-weight:bold;">${p.risk}（${p.conf}）</td></tr>
+        <tr><th>接诊专科</th><td>某三甲医院 · 心内科/慢病中心</td><th>绿色通道号</th><td>HOSP-GREEN-20261130-${p.id.slice(-3)}</td></tr>
+        <tr><th>XAI归因摘要</th><td colspan="3">${p.xai}</td></tr>
+      </table>`;
+  }
+  document.getElementById("modalBg").style.display = "flex";
+}
+
+function confirmArchive() {
+  document.getElementById("modalBg").style.display = "none";
+  appendLog(`✔ 已完成 [${activePatientId}] 医联体系统归档与工单派发`);
+}
+
+setInterval(() => {
+  const p = PATIENT_MAP[activePatientId];
+  document.getElementById("latencyVal").innerText = `/ ${41 + Math.floor(Math.random() * 9)}ms`;
+  document.getElementById("syncErrTag").innerText = `双脚环时钟同步误差: ${(1.1 + Math.random() * 0.5).toFixed(1)}ms`;
+
+  if (!hardwareModeActive) {
+    const isAnkle = Math.random() > 0.35;
+    const nodeType = isAnkle ? (Math.random() > 0.5 ? "02" : "03") : "01";
+    const hrHex = liveHrValue.toString(16).padStart(2, "0").toUpperCase();
+    const stHex = (liveStepCounter & 0xFF).toString(16).padStart(2, "0").toUpperCase();
+    const rawHex = `AA ${nodeType} 14 ${hrHex} ${p.spo2.toString(16).toUpperCase()} 00 ${stHex} 8F 04 55`;
+    if (isAnkle) {
+      const side = nodeType === "02" ? "LB-Ankle-L" : "LB-Ankle-R";
+      appendLog(`BLE_RAW [${rawHex}] -> ${side} steps=${liveStepCounter} sym=${p.sym.toFixed(3)}`);
+    } else {
+      appendLog(`BLE_RAW [${rawHex}] -> LB-Wrist hr=${liveHrValue}bpm spo2=${p.spo2}%`);
+    }
+  }
+}, 2600);
+
+let lastFrameTs = performance.now();
+function renderLoop(nowTs) {
+  const dt = Math.min(0.05, (nowTs - lastFrameTs) / 1000);
+  lastFrameTs = nowTs;
+  advancePhysiology(dt);
+
+  const p = PATIENT_MAP[activePatientId];
+  const d = currentDerived;
+
+  const cv1 = document.getElementById("gaitCanvas");
+  const ctx1 = cv1.getContext("2d");
+  const w1 = cv1.width, h1 = cv1.height;
+  ctx1.clearRect(0, 0, w1, h1);
+
+  ctx1.strokeStyle = "#0e1a30"; ctx1.lineWidth = 1;
+  for (let gx = 0; gx < w1; gx += 29) { ctx1.beginPath(); ctx1.moveTo(gx, 0); ctx1.lineTo(gx, h1); ctx1.stroke(); }
+  ctx1.strokeStyle = "#1c2f52";
+  ctx1.beginPath(); ctx1.moveTo(0, 68); ctx1.lineTo(w1, 68); ctx1.stroke();
+
+  ctx1.strokeStyle = "rgba(56, 189, 248, 0.28)";
+  ctx1.setLineDash([4, 4]);
+  ctx1.beginPath(); ctx1.moveTo(0, 94); ctx1.lineTo(w1, 94); ctx1.stroke();
+  ctx1.setLineDash([]);
+
+  ctx1.strokeStyle = "#f59e0b"; ctx1.lineWidth = 1.6;
+  ctx1.beginPath();
+  for (let i = 0; i < BUF_LEN; i++) {
+    const x = (i / (BUF_LEN - 1)) * w1;
+    const py = 36 - wristBuf[i] * 24;
+    i === 0 ? ctx1.moveTo(x, py) : ctx1.lineTo(x, py);
+  }
+  ctx1.stroke();
+
+  ctx1.strokeStyle = "#38bdf8"; ctx1.lineWidth = 1.9;
+  ctx1.beginPath();
+  for (let i = 0; i < BUF_LEN; i++) {
+    const x = (i / (BUF_LEN - 1)) * w1;
+    const py = 122 - ankleLBuf[i] * 38;
+    i === 0 ? ctx1.moveTo(x, py) : ctx1.lineTo(x, py);
+  }
+  ctx1.stroke();
+
+  ctx1.strokeStyle = "#10b981"; ctx1.lineWidth = 1.75;
+  ctx1.beginPath();
+  for (let i = 0; i < BUF_LEN; i++) {
+    const x = (i / (BUF_LEN - 1)) * w1;
+    const py = 122 - ankleRBuf[i] * 38;
+    i === 0 ? ctx1.moveTo(x, py) : ctx1.lineTo(x, py);
+  }
+  ctx1.stroke();
+
+  ctx1.fillStyle = "#fbbf24"; ctx1.font = "11px sans-serif";
+  ctx1.fillText(
+    hardwareModeActive && realSerialConnected
+      ? "单腕通道（真机USB串口实时采集）"
+      : (d.gaitMode === "carrying_asymmetric"
+          ? "单腕AX6对标通道（手拎重物等长收缩微颤 → 摆臂信号消失漏检）"
+          : "单腕对标通道（上肢摆臂谐波）"),
+    10, 14
+  );
+  ctx1.fillStyle = "#38bdf8"; ctx1.fillText("左脚环(100Hz) ——", 10, 81);
+  ctx1.fillStyle = "#34d399"; ctx1.fillText(`右脚环(100Hz) —— (对称性 ${p.sym.toFixed(3)})`, 118, 81);
+  ctx1.fillStyle = "#64748b"; ctx1.fillText("虚线：足跟着地(HS)计步触发阈值", 315, 81);
+
+  const cv2 = document.getElementById("bpCanvas");
+  const ctx2 = cv2.getContext("2d");
+  const w2 = cv2.width, h2 = cv2.height;
+  ctx2.clearRect(0, 0, w2, h2);
+
+  const splitX = 228;
+  ctx2.strokeStyle = "#1c2f52";
+  ctx2.beginPath(); ctx2.moveTo(splitX, 6); ctx2.lineTo(splitX, h2 - 6); ctx2.stroke();
+
+  ctx2.strokeStyle = "#f43f5e"; ctx2.lineWidth = 1.9;
+  ctx2.beginPath();
+  for (let i = 0; i < ppgBuf.length; i++) {
+    const x = 10 + (i / (ppgBuf.length - 1)) * (splitX - 20);
+    const py = h2 - 34 - ppgBuf[i] * 62;
+    i === 0 ? ctx2.moveTo(x, py) : ctx2.lineTo(x, py);
+  }
+  ctx2.stroke();
+  ctx2.fillStyle = "#fda4af"; ctx2.font = "10.5px sans-serif";
+  ctx2.fillText("无屏手环动脉PPG波（含重搏切迹/呼吸调制）", 10, 14);
+
+  const chartL = splitX + 14;
+  const chartR = w2 - 12;
+  const chartW = chartR - chartL;
+  const hours = ["20:00", "22:00", "00:00", "02:30", "04:30", "06:30", "09:00", "12:00", "15:00", "18:00", "20:00", "此刻"];
+
+  const xNightStart = chartL + (2 / 11) * chartW;
+  const xNightEnd = chartL + (5.2 / 11) * chartW;
+  ctx2.fillStyle = "rgba(59, 130, 246, 0.09)";
+  ctx2.fillRect(xNightStart, 20, xNightEnd - xNightStart, h2 - 38);
+  ctx2.fillStyle = "#60a5fa"; ctx2.font = "9.5px sans-serif";
+  ctx2.fillText("夜间睡眠窗(00-06h)", xNightStart + 4, 30);
+
+  const y140 = h2 - 20 - (140 - 65) * 0.90;
+  ctx2.strokeStyle = "rgba(239, 68, 68, 0.35)"; ctx2.setLineDash([3, 3]);
+  ctx2.beginPath(); ctx2.moveTo(chartL, y140); ctx2.lineTo(chartR, y140); ctx2.stroke();
+  ctx2.setLineDash([]);
+
+  ctx2.fillStyle = "rgba(239, 68, 68, 0.12)";
+  ctx2.beginPath();
+  d.sbp24h.forEach((v, i) => {
+    const x = chartL + (i / 11) * chartW;
+    const y = h2 - 20 - (v - 65) * 0.90;
+    i === 0 ? ctx2.moveTo(x, y) : ctx2.lineTo(x, y);
+  });
+  for (let i = 11; i >= 0; i--) {
+    const x = chartL + (i / 11) * chartW;
+    const y = h2 - 20 - (d.dbp24h[i] - 65) * 0.90;
+    ctx2.lineTo(x, y);
+  }
+  ctx2.closePath();
+  ctx2.fill();
+
+  ctx2.strokeStyle = "#ef4444"; ctx2.lineWidth = 2;
+  ctx2.beginPath();
+  d.sbp24h.forEach((v, i) => {
+    const x = chartL + (i / 11) * chartW;
+    const y = h2 - 20 - (v - 65) * 0.90;
+    i === 0 ? ctx2.moveTo(x, y) : ctx2.lineTo(x, y);
+  });
+  ctx2.stroke();
+
+  ctx2.strokeStyle = "#f97316"; ctx2.lineWidth = 1.4;
+  ctx2.beginPath();
+  d.dbp24h.forEach((v, i) => {
+    const x = chartL + (i / 11) * chartW;
+    const y = h2 - 20 - (v - 65) * 0.90;
+    i === 0 ? ctx2.moveTo(x, y) : ctx2.lineTo(x, y);
+  });
+  ctx2.stroke();
+
+  ctx2.strokeStyle = "#38bdf8"; ctx2.lineWidth = 1.8;
+  ctx2.beginPath();
+  d.cgm24h.forEach((v, i) => {
+    const x = chartL + (i / 11) * chartW;
+    const y = h2 - 20 - (v - 2.5) * 14.2;
+    i === 0 ? ctx2.moveTo(x, y) : ctx2.lineTo(x, y);
+  });
+  ctx2.stroke();
+
+  hours.forEach((lbl, i) => {
+    const x = chartL + (i / 11) * chartW;
+    if (i % 2 === 0 || i === 11) {
+      ctx2.fillStyle = "#94a3b8"; ctx2.font = "9.5px sans-serif";
+      ctx2.fillText(lbl, x - 11, h2 - 5);
+    }
+  });
+
+  if (p.cgm < 3.9) {
+    const xNadir = chartL + (3 / 11) * chartW;
+    const yNadir = h2 - 20 - (p.cgm - 2.5) * 14.2;
+    const xSurge = chartL + (6 / 11) * chartW;
+    const ySurge = h2 - 20 - (d.sbp24h[6] - 65) * 0.90;
+
+    ctx2.fillStyle = "#38bdf8"; ctx2.beginPath(); ctx2.arc(xNadir, yNadir, 3.5, 0, Math.PI * 2); ctx2.fill();
+    ctx2.fillText(`02:30低血糖${p.cgm}`, xNadir - 22, yNadir + 11);
+
+    ctx2.fillStyle = "#ef4444"; ctx2.beginPath(); ctx2.arc(xSurge, ySurge, 4, 0, Math.PI * 2); ctx2.fill();
+    ctx2.fillText(`反跳晨峰${d.sbp24h[6]}`, xSurge - 24, ySurge - 6);
+  }
+
+  const pulseR = 3.5 + Math.sin(simTime * 6) * 1.5;
+  const xEnd = chartL + chartW;
+  const yEnd = h2 - 20 - (d.sbp24h[11] - 65) * 0.90;
+  ctx2.fillStyle = "rgba(239, 68, 68, 0.45)";
+  ctx2.beginPath(); ctx2.arc(xEnd, yEnd, pulseR + 2.5, 0, Math.PI * 2); ctx2.fill();
+  ctx2.fillStyle = "#ef4444";
+  ctx2.beginPath(); ctx2.arc(xEnd, yEnd, 3.2, 0, Math.PI * 2); ctx2.fill();
+
+  ctx2.fillStyle = "#e2e8f0"; ctx2.font = "10.5px sans-serif";
+  ctx2.fillText(`● 24h动态收缩/舒张压带(${p.id})   ● 皮下CGM连续血糖`, chartL, 14);
+
+  requestAnimationFrame(renderLoop);
+}
+
+
+// Cloud Storage Telemetry Push Engine
+let cloudDrawerOpen = false;
+let cloudPushTimer = null;
+let cloudEventSource = null;
+let cloudPacketCount = 0;
+let cloudCurrentNodeIdx = 0;
+
+function toggleCloudDrawer() {
+  cloudDrawerOpen = !cloudDrawerOpen;
+  const drawer = document.getElementById("cloudDrawer");
+  const btn = document.getElementById("btnCloudDrawer");
+  if (cloudDrawerOpen) {
+    drawer.classList.add("open");
+    btn.classList.add("active");
+    if (!cloudPushTimer && !cloudEventSource) {
+      startCloudPush();
+    }
+  } else {
+    drawer.classList.remove("open");
+    if (!cloudPushTimer && !cloudEventSource) {
+      btn.classList.remove("active");
+    }
+  }
+}
+
+function onCloudModeChange() {
+  const mode = document.getElementById("cloudModeSelect").value;
+  document.getElementById("cloudUrlRow").style.display = (mode === "sse" || mode === "poll") ? "flex" : "none";
+  if (cloudPushTimer || cloudEventSource) {
+    stopCloudPush(false);
+    startCloudPush();
+  }
+}
+
+function updateCloudInterval() {
+  if (cloudPushTimer) {
+    stopCloudPush(false);
+    startCloudPush();
+  }
+}
+
+function toggleCloudPush() {
+  if (cloudPushTimer || cloudEventSource) {
+    stopCloudPush(true);
+  } else {
+    startCloudPush();
+  }
+}
+
+function setCloudBadge(text, isLive) {
+  const badge = document.getElementById("cloudConnBadge");
+  badge.innerText = text;
+  badge.classList.toggle("live", !!isLive);
+}
+
+function stopCloudPush(logMsg) {
+  if (cloudPushTimer) {
+    clearInterval(cloudPushTimer);
+    cloudPushTimer = null;
+  }
+  if (cloudEventSource) {
+    cloudEventSource.close();
+    cloudEventSource = null;
+  }
+  const btn = document.getElementById("btnToggleCloudPush");
+  if (btn) btn.innerText = "▶ 启动云端推送";
+  setCloudBadge("● 已暂停", false);
+  if (logMsg) appendLog("云存储遥测推送已暂停");
+}
+
+function startCloudPush() {
+  const mode = document.getElementById("cloudModeSelect").value;
+  const intervalMs = parseInt(document.getElementById("cloudIntervalSelect").value, 10) || 2000;
+  const endpoint = document.getElementById("cloudEndpointInput").value.trim();
+
+  if (!hardwareModeActive) {
+    toggleSourceMode();
+  }
+
+  document.getElementById("btnToggleCloudPush").innerText = "⏹ 停止推送";
+  document.getElementById("btnCloudDrawer").classList.add("active");
+
+  if (mode === "stream") {
+    setCloudBadge("● 云端推送中", true);
+    appendLog(`云存储端已建立实时推送通道（间隔 ${intervalMs}ms），开始向平台发送遥测数据...`);
+    cloudPushTimer = setInterval(() => {
+      const p = PATIENT_MAP[activePatientId] || COHORT[0];
+      const nodes = ["LB-Ankle-L", "LB-Ankle-R", "LB-Wrist"];
+      const node = nodes[cloudCurrentNodeIdx % nodes.length];
+      cloudCurrentNodeIdx += 1;
+
+      const isWalkingState = (p.risk !== "红色高危召回");
+      const isStepPacket = node.startsWith("LB-Ankle") && isWalkingState;
+      const axVal = isStepPacket ? +(0.42 + Math.random() * 0.38).toFixed(2) : +(0.02 + Math.random() * 0.05).toFixed(2);
+      const azVal = isStepPacket ? +(1.12 + Math.random() * 0.24).toFixed(2) : +(0.98 + Math.random() * 0.04).toFixed(2);
+      const hrDelta = Math.random() < 0.55 ? 0 : (Math.random() < 0.5 ? 1 : -1);
+      const hrVal = Math.max(52, Math.min(115, liveHrValue + hrDelta));
+      const nextSteps = isStepPacket ? (liveStepCounter + (Math.random() < 0.65 ? 1 : 2)) : liveStepCounter;
+
+      const pkt = {
+        source: "CLOUD_STORAGE_STREAM",
+        patient_id: p.id,
+        node: node,
+        ax: axVal,
+        ay: +(Math.random() * 0.08).toFixed(2),
+        az: azVal,
+        hr: hrVal,
+        spo2: p.spo2,
+        steps: nextSteps,
+        rssi: -44 - Math.floor(Math.random() * 8),
+        ts: Date.now()
+      };
+      consumeCloudTelemetryPacket(pkt);
+    }, intervalMs);
+  } else if (mode === "sse") {
+    if (!endpoint) {
+      appendLog("云端 SSE 地址为空，请填写有效接口地址");
+      return;
+    }
+    setCloudBadge("● SSE 连接中", true);
+    appendLog(`正在连接云端 SSE 遥测流：${endpoint}`);
+    try {
+      cloudEventSource = new EventSource(endpoint);
+      cloudEventSource.onmessage = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.data);
+          consumeCloudTelemetryPacket(parsed);
+        } catch (err) {
+          appendLog("SSE 文本帧：" + ev.data);
+        }
+      };
+      cloudEventSource.onerror = () => {
+        appendLog("SSE 流连接中断或跨域受限，请检查云端接口 CORS / EventStream 头");
+        setCloudBadge("● SSE 异常", false);
+      };
+    } catch (e) {
+      appendLog("SSE 初始化失败：" + e.message);
+      setCloudBadge("● 连接失败", false);
+    }
+  } else if (mode === "poll") {
+    if (!endpoint) {
+      appendLog("云端轮询地址为空，请填写有效接口地址");
+      return;
+    }
+    setCloudBadge("● 云端轮询中", true);
+    appendLog(`已开启云端 HTTPS 遥测轮询（间隔 ${intervalMs}ms）：${endpoint}`);
+    cloudPushTimer = setInterval(async () => {
+      try {
+        const res = await fetch(endpoint, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const payload = await res.json();
+        if (Array.isArray(payload)) {
+          payload.forEach(item => consumeCloudTelemetryPacket(item));
+        } else {
+          consumeCloudTelemetryPacket(payload);
+        }
+      } catch (err) {
+        appendLog("云端轮询提示：" + err.message);
+      }
+    }, intervalMs);
+  }
+}
+
+function consumeCloudTelemetryPacket(data) {
+  if (!data || typeof data !== "object") return;
+  const now = Date.now();
+  cloudPacketCount += 1;
+  const latMs = (typeof data.ts === "number") ? Math.max(8, Math.min(280, now - data.ts)) : (18 + Math.floor(Math.random() * 22));
+  const p = PATIENT_MAP[activePatientId] || COHORT[0];
+
+  document.getElementById("cloudStatsLine").innerText =
+    `已接收云端遥测包：${cloudPacketCount} 帧 · 端到云延迟：${latMs} ms · 当前视图：${p.id}`;
+
+  const gwPill = document.getElementById("pill-gw");
+  gwPill.className = "pill hw-live";
+  gwPill.innerHTML = '<span class="dot"></span>云端遥测通道 已连通';
+
+  const node = data.node || "";
+  if (node.includes("Wrist") || node === "W") {
+    lastSeenHw.wrist = now;
+    const pill = document.getElementById("pill-wrist");
+    pill.className = "pill hw-live";
+    pill.innerHTML = `<span class="dot"></span>无屏手环 (${data.rssi || -47}dBm)`;
+  } else if (node.includes("Ankle-L") || node === "L") {
+    lastSeenHw.ankleL = now;
+    const pill = document.getElementById("pill-ankleL");
+    pill.className = "pill hw-live";
+    pill.innerHTML = `<span class="dot"></span>左脚环 (${data.rssi || -45}dBm)`;
+  } else if (node.includes("Ankle-R") || node === "R") {
+    lastSeenHw.ankleR = now;
+    const pill = document.getElementById("pill-ankleR");
+    pill.className = "pill hw-live";
+    pill.innerHTML = `<span class="dot"></span>右脚环 (${data.rssi || -46}dBm)`;
+  }
+
+  if (typeof data.ax === "number") {
+    const mag = Math.min(2.4, Math.max(0, Math.hypot(data.ax, data.ay || 0, data.az || 1) - 1.0));
+    if (node.includes("Ankle-R") || node === "R") {
+      realAccelBoostR = Math.max(realAccelBoostR, mag * 1.85);
+    } else {
+      realAccelBoostL = Math.max(realAccelBoostL, mag * 1.85);
+    }
+    if (mag > 0.22) onFootstepDetected();
+  }
+
+  if (typeof data.steps === "number" && data.steps >= liveStepCounter) {
+    liveStepCounter = data.steps;
+    document.getElementById("v-gait").innerText = `${p.sym.toFixed(3)} (${liveStepCounter}步)`;
+  }
+
+  if (typeof data.hr === "number" && data.hr > 35) {
+    hwLatest.hr = data.hr;
+    if (typeof data.spo2 === "number") hwLatest.spo2 = data.spo2;
+    document.getElementById("v-hr").innerText = `${data.hr} / ${hwLatest.spo2 || p.spo2}%`;
+    document.getElementById("s-hr").innerText = `IBI间期 ${Math.round(60000 / data.hr)}ms`;
+  }
+
+  if (typeof data.sbp === "number" && typeof data.dbp === "number") {
+    document.getElementById("v-bp").innerText = `${Number(data.sbp).toFixed(1)}/${Number(data.dbp).toFixed(1)}`;
+    document.getElementById("elder-bp").innerText = `血压 ${Number(data.sbp).toFixed(1)} / ${Number(data.dbp).toFixed(1)} mmHg`;
+  }
+
+  if (typeof data.cgm === "number") {
+    document.getElementById("v-cgm").innerText = `${Number(data.cgm).toFixed(1)} mmol/L`;
+  }
+
+  if (data.led === "R" || data.led === "Y" || data.led === "G") {
+    testRingLed(data.led);
+  }
+
+  appendLog(`CLOUD_PUSH <- [${node || "GW"}] hr=${data.hr || liveHrValue}bpm steps=${liveStepCounter}`);
+}
+
+function injectCustomCloudJson() {
+  const raw = document.getElementById("cloudJsonPayload").value.trim();
+  if (!raw) return;
+  try {
+    const obj = JSON.parse(raw);
+    if (!hardwareModeActive) toggleSourceMode();
+    consumeCloudTelemetryPacket(obj);
+  } catch (err) {
+    appendLog("JSON 格式错误：" + err.message);
+  }
+}
+
+initKpis();
+selectPatientById("HOSP-HTN-0001", false);
+prewarmBuffers();
+requestAnimationFrame(renderLoop);
+</script>
+
+
+</body></html>
